@@ -5,17 +5,11 @@
 ## English
 
 ### Highlights
-- Official **v2.0.0** major stable release of Ravaan (روان) with full competitive dominance over Punto, Caramba, Espanso, and PowerToys!
-- **Automatic Wrong-Layout Correction**: Automatic detection and conversion of mistyped words (e.g. `o,vn` → `خورد`) with zero manual hotkeys.
-- **Active Layout Switcher**: Seamlessly switches active Windows layout upon detection via `WM_INPUTLANGCHANGEREQUEST`.
-- **Confidence & Undo Toast**: Floating toast with instant single-tap undo via `Backspace` or `Ctrl+Z`, and auto-blacklisting of false positives.
-- **Transliteration Mode (Finglish → Persian)**: Real-time Finglish typing (`salam` → `سلام`) with a 9,700+ mapping engine.
-- **Live Suggestions 2.0**: Fast Right Arrow suggestion acceptance and multi-word sentence continuations with `Shift+Enter`.
-- **Snippets 3.0**: Dynamic form dialogs (`{{var:default}}`), regex expansion triggers with ReDoS safety, image snippets, and per-app filtering.
-- **Quick Accent**: 300ms key-hold accent bar for diacritics, Arabic/Persian variants, and instant ZWNJ selection.
-- **AI Text Assistant**: `Ctrl+Shift+G` floating popup for rewriting, grammar/ZWNJ correction, translation, and summarization via Ollama or OpenAI endpoints.
-- **Voice Dictation**: Push-to-Talk `Ctrl+Alt+V` speech-to-text with local Whisper/Vosk and zero disk audio leaks.
-- Windows DPAPI credential encryption, zero-telemetry policy, and local-only processing.
+
+- Navigate the redesigned settings panel with a persistent sidebar and Ctrl+F search.
+- Try Lagoon and Folio in Settings → Prediction. Both offer vertical and horizontal layouts with live previews.
+- Scroll over the popup to change the selection. Only the two affected rows refresh. Wheel navigation was inspired by [TinyFix](https://github.com/Aryan-mor/tinyfix-hotkey).
+- Unit conversions now ignore numeric overflow.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -30,36 +24,17 @@
 
 ### Installation Options
 - **Recommended (Installer)**: Download `Ravaan-Setup-{{VERSION}}.exe`. Installs per-user without requiring Administrator UAC privileges, with optional desktop shortcut, auto-startup, and `ravan://` URL protocol handler.
-- **Portable**: Download and extract `Ravaan-{{VERSION}}-portable.zip` anywhere and launch `Ravaan.exe` directly.
+- **Portable**: Download and extract `Ravaan-Portable-{{VERSION}}.zip` anywhere and launch `Ravaan.exe` directly.
 
 ---
 
 ## فارسی (Persian)
 
-### ویژگی‌های برجسته
-- انتشار رسمی و پایدار نسخه بزرگ **v2.0.0** دستیار هوشمند تایپ روان با تسلط کامل رقابتی بر پونتو، کارامبا، اسپنکو و پاور‌تویز!
-- **اصلاح خودکار هوشمند چیدمان اشتباه**: تشخیص و تصحیح فوری کلمات با زبان اشتباه (مانند `o,vn` → `خورد`) بدون نیاز به کلید میانبر.
-- **تغییر خودکار چیدمان کیبورد ویندوز**: تغییر زبان فعال سیستم بلافاصله پس از اصلاح از طریق پیام `WM_INPUTLANGCHANGEREQUEST`.
-- **اعلان Toast و بازگردانی سریع**: اعلان شناور با امکان بازگردانی تک‌کلیدی با Backspace یا Ctrl+Z و بلک‌لیست خودکار کلمات دارای خطای مکرر.
-- **حالت فینگلیش به فارسی (Transliteration)**: تایپ زنده فینگلیش به فارسی (`salam` → `سلام`) با موتور نگاشت ۹۷۰۰ کلمه‌ای.
-- **پیشنهادهای زنده نسخه ۲.۰**: پذیرش فوری با کلید جهت‌نمای راست (`→`) و ادامهٔ جملات چندکلمه‌ای با `Shift+Enter`.
-- **اسنیپت‌های پیشرفته نسخه ۳.۰**: فرم‌های تعاملی (`{{var:default}}`)، عبارات باقاعده (Regex) با ایمنی ضد ReDoS، اسنیپت‌های تصویری و فیلتر برنامه.
-- **انتخابگر سریع نشانه‌ها (Quick Accent)**: بار افقی انتخاب اعراب، همزه، تنوین، ه/ة/ھ، ی/ي/ئ، ک/ك و نیم‌فاصله با نگه‌داشتن کلید برای ۳۰۰ میلی‌ثانیه.
-- **دستیار متنی هوش مصنوعی**: فراخوانی با `Ctrl+Shift+G` برای بازنویسی، تصحیح گرامر و نیم‌فاصله، ترجمه و خلاصه‌سازی با Ollama و OpenAI بدون لاگ متنی دیسک.
-- **تایپ صوتی فشاری (Push-to-Talk)**: تبدیل گفتار به متن فارسی (`Ctrl+Alt+V`) با موتور Whisper محلی بدون نشت صدا به دیسک.
-- امنیت پیشرفته: رمزنگاری اعتبارات با Windows DPAPI، سیاست عدم ارسال تله‌متری و پردازش ۱۰۰٪ محلی داده‌ها.
+### تغییرات این نسخه
 
-### اعتبارسنجی و جدول چک‌سام‌ها (SHA256)
-{{CHECKSUM_TABLE}}
+- پنل تنظیمات با نوار کناری جدید و جست‌وجو با Ctrl+F بازطراحی شد.
+- در بخش پیش‌بینی، سبک‌های Lagoon و Folio را با چیدمان عمودی یا افقی امتحان کنید.
+- با چرخ ماوس روی پنجرهٔ پیشنهادها جابه‌جا شوید. فقط دو ردیف تغییر یافته دوباره رسم می‌شوند.
+- خطای سرریز عددی مبدل واحد برطرف شد.
 
-### محدودیت‌های شناخته‌شده
-- **برنامه‌های دارای دسترسی مدیر (Elevated / Run as Administrator)**: سازوکار امنیتی ویندوز (UIPI) اجازه تزریق کلید از یک برنامه کاربر عادی به برنامه‌های دارای دسترسی مدیریتی را نمی‌دهد. در صورت فوکوس روی پنجره‌های مدیریتی (مانند CMD یا PowerShell ادمین)، روان پیام هشدار تک‌مرحله‌ای نمایش داده و به صورت ایمن متوقف می‌شود.
-- **تشخیص مکان نشانگر متن (Caret Tracking)**: مختصات مکان‌نما بر پایه رابط UIA و Win32 به شکل Best-Effort استخراج می‌شود. در نرم‌افزارهایی که مکان‌نمای غیراستاندارد دارند، پنجره راهنما در مجاورت نشانگر ماوس یا مرکز مانیتور ظاهر می‌شود.
-
-### نکات ارتقا و سازگاری
-- **مهاجرت خودکار از نسخه 0.x**: کلیه تنظیمات، واژه‌نامه‌های شخصی، اسنیپت‌ها و داده‌های یادگیری قبلی بدون کوچک‌ترین اتلاف داده به ساختار جدید ارتقا می‌یابند.
-- **حفظ داده‌ها هنگام حذف یا نصب مجدد**: پوشه داده‌های کاربر در `%APPDATA%\Ravan` همواره دست‌نخورده باقی می‌ماند.
-
-### راهنمای نصب
-- **پیشنهادی (فایل نصبی)**: دریافت `Ravaan-Setup-{{VERSION}}.exe`. نصب بدون نیاز به دسترسی Administrator با امکان فعال‌سازی شروع خودکار و ثبت پروتکل `ravan://`.
-- **نسخه پرتابل**: دریافت و استخراج `Ravaan-{{VERSION}}-portable.zip` و اجرای مستقیم فایل `Ravaan.exe`.
+برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

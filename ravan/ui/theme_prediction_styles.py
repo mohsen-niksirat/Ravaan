@@ -175,6 +175,30 @@ def _raw_prediction_style(name: str = "macos", mode: str = "auto") -> Prediction
         mode not in ("light", "high_contrast") and base_palette.name == "dark"
     )
 
+    if raw_name in ("lagoon", "folio"):
+        lagoon = raw_name == "lagoon"
+        if lagoon:
+            colors = ("#092C34", "#EDFFFA", "#A1CDC9", "#56E4C0", "#12483F", "#25545B") if is_dark else (
+                "#EFFCF9", "#083D40", "#456A69", "#006D62", "#006D62", "#AFDCD4"
+            )
+        else:
+            colors = ("#302422", "#FFF1D9", "#D7BAA6", "#FFB582", "#80402A", "#61443B") if is_dark else (
+                "#FFF9EC", "#422D23", "#785747", "#A83D1D", "#92391F", "#E5CDB2"
+            )
+        bg, fg, muted, accent, highlight, edge = colors
+        pal = base_palette
+        if pal.name != "high_contrast":
+            pal = replace(pal, name=raw_name, bg=bg, card_bg=bg, fg=fg, subtext=muted,
+                          accent=accent, border=edge, highlight=highlight, highlight_fg="#FFFFFF",
+                          button_hover=edge, badge_fg=accent, badge_bg=bg)
+        return PredictionStyleTokens(
+            name=raw_name, palette=pal, corner_radius=16 if lagoon else 3,
+            row_padding_y=6 if lagoon else 3, row_padding_x=12 if lagoon else 8,
+            badge_style="circle" if lagoon else "keycap", show_grip=False,
+            show_hint_bar=False, show_separators=not lagoon, separator_color=pal.border,
+            selected_row_style="leading_bar" if lagoon else "fill",
+            accent_bar_color=pal.accent, border_color=pal.border, alpha=1.0,
+        )
     if raw_name == "fluent":
         pal = get_fluent_palette(mode)
         return PredictionStyleTokens(

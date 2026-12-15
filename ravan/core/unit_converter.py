@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 
@@ -268,6 +269,8 @@ def evaluate_conversion(query: str) -> str | None:
         val = float(num_str)
     except ValueError:
         return None
+    if not math.isfinite(val):
+        return None
 
     src_u = u_m.group(2).lower()
     dst_u = u_m.group(3).lower()
@@ -277,6 +280,8 @@ def evaluate_conversion(query: str) -> str | None:
         s_code, _, _ = _TEMP_ALIASES[src_u]
         d_code, d_en, d_fa = _TEMP_ALIASES[dst_u]
         out_val = _convert_temp(val, s_code, d_code)
+        if not math.isfinite(out_val):
+            return None
         lbl = d_fa if use_fa else d_en
         return f"{_format_num(out_val, use_fa)} {lbl}"
 
@@ -292,6 +297,8 @@ def evaluate_conversion(query: str) -> str | None:
         return None
 
     out_val = val * (src_spec.factor / dst_spec.factor)
+    if not math.isfinite(out_val):
+        return None
     lbl = dst_spec.label_fa if use_fa else dst_spec.label_en
     return f"{_format_num(out_val, use_fa)} {lbl}"
 

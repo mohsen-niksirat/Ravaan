@@ -54,6 +54,24 @@ def test_get_ui_font() -> None:
     assert f_fa == ("Vazirmatn", 12, "bold")
 
 
+@pytest.mark.parametrize("style,layout", [("lagoon", "horizontal"), ("folio", "vertical")])
+def test_wheel_selection_without_rebuilding_popup(style, layout):
+    overlay = OverlayWindow(cfg=Config(prediction_ui_style=style, prediction_layout=layout))
+    try:
+        overlay._mode = "predict"
+        overlay._candidates = [Candidate(word, 0.9, CandidateKind.COMPLETION) for word in ("سلام", "سلامت", "سلامتی")]
+        overlay._render_candidates()
+        assert overlay.style_tokens.name == style
+        overlay._render_candidates = MagicMock()
+        overlay._on_wheel(MagicMock(delta=120))
+        assert overlay._selected == 2
+        overlay._on_wheel(MagicMock(delta=-120))
+        assert overlay._selected == 0
+        overlay._render_candidates.assert_not_called()
+    finally:
+        overlay.destroy()
+
+
 def test_overlay_theme_and_confidence() -> None:
     try:
         ov = OverlayWindow()

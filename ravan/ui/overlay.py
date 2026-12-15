@@ -373,6 +373,7 @@ class OverlayWindow:
         self._root = tk.Tk()
         self._root.withdraw()
         self._root.title("Ravan")
+        self._root.bind("<MouseWheel>", self._on_wheel)
         self._root.attributes("-topmost", True)
         self._root.overrideredirect(True)
         try:
@@ -1094,6 +1095,7 @@ class OverlayWindow:
             else int(self.theme.font_size)
         )
 
+        self._render_font_size = f_sz
         pad_y = tokens.row_padding_y
         pad_x = tokens.row_padding_x
         is_horizontal = tokens.layout == "horizontal"
@@ -1358,11 +1360,25 @@ class OverlayWindow:
         self._selected = index
         return self.accept_clipboard_selected()
 
+    def _on_wheel(self, event: tk.Event) -> None:
+        if event.delta and self.active_popup:
+            self.move_selection(-1 if event.delta > 0 else 1)
+
     def move_selection(self, delta: int) -> None:
         if not self.active_popup:
             return
-        self._selected = (self._selected + delta) % len(self._candidates)
-        self._render_candidates()
+        previous = self._selected
+        self._selected = (previous + delta) % len(self._candidates)
+        if previous == self._selected:
+            return
+        for index in (previous, self._selected):
+            row = self._rows[index]
+            candidate = self._candidates[index]
+            selected = index == self._selected
+            row.set_candidate(candidate, index, selected, self.style_tokens,
+                              self._render_font_size, self.is_horizontal)
+            row._formatted_text = self._row_text(index, candidate, selected)
+        self._last_render_key = (tuple(c.text for c in self._candidates), self._selected)
 
     def accept_selected(self) -> Candidate | None:
         if not self.predicting:

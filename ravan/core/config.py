@@ -34,6 +34,8 @@ VALID_PREDICTION_UI_STYLES: tuple[str, ...] = (
     "ios",
     "minimal",
     "neon",
+    "lagoon",
+    "folio",
 )
 
 VALID_PREDICTION_LAYOUTS: tuple[str, ...] = (

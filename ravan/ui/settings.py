@@ -21,7 +21,7 @@ from ravan.ui.theme import (
     get_dpi_scale,
     get_ui_font,
 )
-from ravan.ui.widgets import FluentBadge, FluentEntry, FluentPillButton, get_icon
+from ravan.ui.widgets import FluentEntry, FluentPillButton, get_icon
 
 log = logging.getLogger(__name__)
 
@@ -118,46 +118,42 @@ class SettingsWindow(SettingsPreviewMixin):
         FluentPillButton(footer_bar, text=t("settings.btn_close", "Close"), variant="secondary", palette=palette, rtl=rtl, command=self._close).pack(side=btn_side, padx=4)
         FluentPillButton(footer_bar, text=t("settings.btn_save", "Save Settings"), icon="check", variant="primary", palette=palette, rtl=rtl, command=self._save).pack(side=btn_side, padx=4)
 
-        # ── Top Hero Header Banner ──
-        header_card = tk.Frame(frm, bg=palette.bg_surface, highlightthickness=1, highlightbackground=palette.border_subtle, padx=20, pady=12)
-        header_card.pack(side="top", fill="x")
-        h_pack, h_badge_pack = ("right", "left") if rtl else ("left", "right")
-
-        brand_col = tk.Frame(header_card, bg=palette.bg_surface)
-        brand_col.pack(side=h_pack)
-        title_row = tk.Frame(brand_col, bg=palette.bg_surface)
-        title_row.pack(anchor="e" if rtl else "w")
-
-        self._brand_icon = get_icon("feather", size=18, color=palette.accent, dpi=dpi, master=self._root)
-        if self._brand_icon is not None:
-            tk.Label(title_row, image=self._brand_icon, bg=palette.bg_surface, bd=0).pack(side=h_pack, padx=(6, 0) if rtl else (0, 6))
-        tk.Label(title_row, text="روان — Ravaan", bg=palette.bg_surface, fg=palette.accent, font=get_ui_font(size=13, bold=True, rtl=rtl)).pack(side=h_pack)
+        high_contrast = palette.name == "high_contrast"
+        rail = palette.bg_surface if high_contrast else "#102C35"
+        ink = palette.fg if high_contrast else "#E4F1F1"
+        muted = palette.subtext if high_contrast else "#A7C7CA"
+        selected_bg = palette.highlight if high_contrast else "#9BE8D3"
+        selected_fg = palette.highlight_fg if high_contrast else "#073831"
+        hover = palette.button_hover if high_contrast else "#204650"
+        side, anchor = ("right", "e") if rtl else ("left", "w")
+        sidebar = tk.Frame(frm, bg=rail, width=212, padx=10, pady=12)
+        sidebar.pack(side=side, fill="y")
+        sidebar.pack_propagate(False)
+        brand = tk.Frame(sidebar, bg=rail)
+        brand.pack(fill="x", padx=10, pady=(0, 14))
+        self._brand_icon = get_icon("feather", size=24, color=muted, dpi=dpi, master=self._root)
+        tk.Label(brand, text=" روان " if rtl else " Ravaan", image=self._brand_icon,
+                 compound=side, bg=rail, fg=ink, font=get_ui_font(size=16, bold=True, rtl=rtl)).pack(side=side)
 
         from ravan import __version__
 
-        FluentBadge(title_row, text=f"v{__version__}", palette=palette, parent_bg=palette.bg_surface).pack(side=h_pack, padx=8)
-        sub_desc = "مرکز کنترل هوشمند تایپ دو‌زبانه، اصلاح خودکار چیدمان و پیش‌بینی کلمات" if rtl else "Smart Bilingual Typing Assistant, Auto-Layout Fixer & Word Prediction Studio"
-        tk.Label(brand_col, text=sub_desc, bg=palette.bg_surface, fg=palette.subtext, font=get_ui_font(size=8, rtl=rtl)).pack(anchor="e" if rtl else "w", pady=(2, 0))
-
+        tk.Label(brand, text=f"v{__version__}", fg=muted, bg=rail,
+                 font=get_ui_font(size=8)).pack(side="left" if rtl else "right")
+        content_host = ttk.Frame(frm, padding=(14, 10))
+        content_host.pack(fill="both", expand=True)
+        header = tk.Frame(content_host, bg=palette.bg_surface, padx=14, pady=10)
+        header.pack(fill="x", pady=(0, 10))
+        heading = tk.Label(header, bg=palette.bg_surface, fg=palette.fg,
+                           font=get_ui_font(size=15, bold=True, rtl=rtl))
+        heading.pack(side=side)
         self._search_var = tk.StringVar(value="")
         self._search_entry = FluentEntry(
-            header_card, textvariable=self._search_var,
-            placeholder="جستجو در تنظیمات..." if rtl else "Search settings...",
-            width=26, palette=palette, rtl=rtl, leading_icon="search", clearable=True,
+            header, textvariable=self._search_var,
+            placeholder="جستجوی تنظیمات  Ctrl+F" if rtl else "Search settings  Ctrl+F",
+            width=24, palette=palette, rtl=rtl, leading_icon="search", clearable=True,
         )
-        self._search_entry.pack(side=h_badge_pack, pady=2)
-
-        # ── Main Workspace: Sidebar Navigation + Content Area ──
-        body_frm = ttk.Frame(frm)
-        body_frm.pack(side="top", fill="both", expand=True)
-
-        sidebar = tk.Frame(body_frm, bg=palette.bg_surface, width=210, highlightthickness=1, highlightbackground=palette.border_subtle, padx=8, pady=10)
-        sidebar.pack(side="right" if rtl else "left", fill="y")
-        sidebar.pack_propagate(False)
-        tk.Label(sidebar, text="بخش‌های تنظیمات" if rtl else "SETTINGS SECTIONS", bg=palette.bg_surface, fg=palette.subtext, font=get_ui_font(size=8, bold=True, rtl=rtl), anchor="e" if rtl else "w").pack(fill="x", padx=8, pady=(0, 6))
-
-        content_host = ttk.Frame(body_frm, padding=(12, 8))
-        content_host.pack(side="left" if rtl else "right", fill="both", expand=True)
+        self._search_entry.pack(side="left" if rtl else "right")
+        self._root.bind("<Control-f>", lambda _: self._search_entry.entry.focus_set())
         try:
             nb = ttk.Notebook(content_host, style="Hidden.TNotebook")
         except tk.TclError:
@@ -194,30 +190,39 @@ class SettingsWindow(SettingsPreviewMixin):
             _update_nav_highlight(idx)
 
         def _update_nav_highlight(active_idx: int) -> None:
+            heading.configure(text=nav_items[active_idx][2])
             for i, btn in enumerate(self._nav_buttons):
                 is_act = i == active_idx
-                ic = get_icon(nav_items[i][1], size=15, color=palette.highlight_fg if is_act else palette.subtext, dpi=dpi, master=self._root)
+                ic = get_icon(nav_items[i][1], size=15, color=selected_fg if is_act else muted, dpi=dpi, master=self._root)
                 btn.config(
-                    image=ic if ic else "", bg=palette.highlight if is_act else palette.bg_surface,
-                    fg=palette.highlight_fg if is_act else palette.fg,
-                    activebackground=palette.accent_hover if is_act else palette.button_hover,
-                    activeforeground=palette.highlight_fg if is_act else palette.fg,
+                    image=ic if ic else "", bg=selected_bg if is_act else rail,
+                    fg=selected_fg if is_act else ink,
+                    activebackground=selected_bg if is_act else hover,
+                    activeforeground=selected_fg if is_act else ink,
                     font=get_ui_font(size=9, bold=is_act, rtl=rtl),
                 )
 
         for idx, (tab_outer, icon_name, title, _kws) in enumerate(nav_items):
             nb.add(tab_outer, text=title)
-            ic_init = get_icon(icon_name, size=15, color=palette.subtext, dpi=dpi, master=self._root)
+            ic_init = get_icon(icon_name, size=15, color=muted, dpi=dpi, master=self._root)
             self._nav_icon_photos.append(ic_init)
             nav_btn = tk.Button(
                 sidebar, text=f"  {title}  ", image=ic_init if ic_init else None,
-                compound="right" if rtl else "left", bd=0, relief="flat", padx=12, pady=5,
+                compound="right" if rtl else "left", bd=0, relief="flat", padx=12, pady=6,
                 anchor="e" if rtl else "w", justify="right" if rtl else "left", cursor="hand2",
                 command=lambda i=idx: _select_nav(i),
             )
-            nav_btn.pack(fill="x", pady=2)
+            nav_btn.pack(fill="x", pady=(9 if idx in (3, 6, 9) else 2, 1))
             self._nav_buttons.append(nav_btn)
 
+        def _fit_sidebar(event: tk.Event) -> None:
+            compact = event.height < 540 * dpi
+            for i, button in enumerate(self._nav_buttons):
+                button.configure(pady=2 if compact else 6)
+                gap = 9 if i in (3, 6, 9) and not compact else 2
+                button.pack_configure(pady=(gap, 1))
+
+        sidebar.bind("<Configure>", _fit_sidebar)
         nb.bind("<<NotebookTabChanged>>", lambda _e=None: _update_nav_highlight(nb.index("current")))
         _update_nav_highlight(0)
 
@@ -249,7 +254,7 @@ class SettingsWindow(SettingsPreviewMixin):
                         first_idx = idx
                 else:
                     nb.tab(tab_widget, state="hidden")
-                    self._nav_buttons[idx].config(state="disabled", bg=palette.bg_surface, fg=palette.subtext)
+                    self._nav_buttons[idx].config(state="disabled", bg=rail, disabledforeground=muted)
             if first_idx is not None and q:
                 _select_nav(first_idx)
             elif not q:
@@ -282,7 +287,7 @@ class SettingsWindow(SettingsPreviewMixin):
             return
         self._root.update_idletasks()
         sw, sh = self._root.winfo_screenwidth(), self._root.winfo_screenheight()
-        target_w, target_h = min(940, max(780, int(sw * 0.85))), min(710, max(540, int(sh * 0.84)))
+        target_w, target_h = min(1060, max(780, int(sw * 0.85))), min(780, max(540, int(sh * 0.84)))
         self._root.geometry(f"{target_w}x{target_h}+{max(20, (sw - target_w) // 2)}+{max(20, (sh - target_h) // 3)}")
 
     def _get_current_exclusions_from_text(self) -> list[str]:

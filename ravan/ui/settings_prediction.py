@@ -42,7 +42,7 @@ def build_prediction_section(win: Any, frm: ttk.Frame, start_row: int, pad: dict
     row += 1
 
     # ── Card 1: Suggestion Box Visual Studio & Live Preview ──
-    studio_title = "✨ استودیو طراحی باکس پیشنهاد و پیش‌نمایش زنده" if rtl else "✨ Suggestion Box Design Studio & Live Preview"
+    studio_title = "ظاهر پیشنهادها" if rtl else "Prediction appearance"
     studio_card = FluentCard(frm, studio_title, padding=12, palette=palette, rtl=rtl, icon="sparkle")
     studio_card.grid(row=row, column=0, columnspan=3, sticky="ew", pady=(0, 8))
     studio_card.columnconfigure(1, weight=1)
@@ -53,7 +53,7 @@ def build_prediction_section(win: Any, frm: ttk.Frame, start_row: int, pad: dict
         row=s_row, column=0, sticky=align, **pad
     )
     win._prediction_ui_style_var = tk.StringVar(value=getattr(win.cfg, "prediction_ui_style", "macos"))
-    style_names = ["macos", "modern", "compact", "glass", "classic", "fluent", "material", "ios", "minimal", "neon"]
+    from ravan.core.config import VALID_PREDICTION_UI_STYLES as style_names
     ui_box = ttk.Combobox(studio_card, textvariable=win._prediction_ui_style_var, values=style_names, state="readonly", width=22)
     ui_box.grid(row=s_row, column=1, sticky="w", **pad)
     ui_box.bind("<<ComboboxSelected>>", lambda _e: win.on_prediction_style_changed())
@@ -64,6 +64,7 @@ def build_prediction_section(win: Any, frm: ttk.Frame, start_row: int, pad: dict
     s_row += 1
 
     style_chips_meta = [
+        ("lagoon", "Lagoon"), ("folio", "Folio"),
         ("macos", "macOS"), ("fluent", "Fluent 11"), ("material", "Material"), ("modern", "Modern"), ("ios", "iOS"),
         ("glass", "Glass"), ("minimal", "Minimal"), ("compact", "Compact"), ("classic", "Classic"), ("neon", "Neon HUD"),
     ]
@@ -82,7 +83,7 @@ def build_prediction_section(win: Any, frm: ttk.Frame, start_row: int, pad: dict
         win.on_prediction_style_changed()
 
     for idx_s, (s_key, s_label) in enumerate(style_chips_meta):
-        r_idx, c_idx = idx_s // 5, idx_s % 5
+        r_idx, c_idx = divmod(idx_s, 4)
         gallery_frame.columnconfigure(c_idx, weight=1)
         chip_btn = FluentPillButton(
             gallery_frame, text=s_label,

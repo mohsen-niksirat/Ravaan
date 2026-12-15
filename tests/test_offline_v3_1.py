@@ -71,6 +71,21 @@ def test_unit_currency_temp_and_timezone_conversions() -> None:
     assert extract_math_expression("ساعت پرواز 18:30 tehran in london") == "18:30 tehran in london"
 
 
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "9" * 309 + " km to m",
+        "9" * 309 + " toman to words",
+        "9" * 308 + " km to m",
+        "9" * 308 + " c to f",
+    ],
+)
+def test_conversion_overflow_is_ignored(expression: str) -> None:
+    assert evaluate_conversion(expression) is None
+    assert calculate(expression) is None
+    assert extract_math_expression(expression) is None
+
+
 def test_smart_snippets_greetings_relative_dates_and_app_conditionals() -> None:
     assert get_time_greeting("fa", hour=8) == "صبح بخیر"
     assert get_time_greeting("fa", hour=13) == "ظهر بخیر"
