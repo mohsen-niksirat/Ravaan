@@ -187,6 +187,8 @@ def test_settings_ai_voice_tab_save_and_reset(tmp_path) -> None:
         with patch("ravan.ui.settings_voice_panel.list_input_devices", return_value=[(0, "USB Mic")]):
             win.show()
             win.tick()
+            win._nav_buttons[8].invoke()
+            win.tick()
             assert hasattr(win, "_ai_enabled_var")
             assert hasattr(win, "_voice_enabled_var")
             assert hasattr(win, "_voice_mode_var")
