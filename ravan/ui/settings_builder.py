@@ -121,3 +121,42 @@ __all__ = [
     "build_snippets_section",
     "build_sync_section",
 ]
+
+
+def prepare_sections(win, tabs, notebook, pad):
+    """Build embedded tabs on demand. Standalone callers can access all controls immediately."""
+    from ravan.ui.settings_autofix import build_autofix_section
+    from ravan.ui.settings_profiles import build_profiles_section
+
+    builders = (
+        build_general_section, build_autofix_section, build_prediction_section,
+        build_hotkeys_section, build_exclusions_section, build_profiles_section,
+        build_snippets_section, build_sync_section, build_ai_voice_section,
+    )
+    pending = set(range(len(tabs)))
+
+    def build(index):
+        if index not in pending:
+            return
+        pending.remove(index)
+        tab = tabs[index]
+        if index == len(builders):
+            build_about_section(tab.inner, win.cfg.theme_mode)
+        else:
+            builders[index](win, tab.inner, 0, pad)
+        tab.bind_recursive_scroll(tab.inner)
+
+    def finish():
+        for index in sorted(pending):
+            build(index)
+
+    def selected(_event):
+        if notebook.select():
+            build(notebook.index("current"))
+
+    if win._parent is None:
+        finish()
+    else:
+        build(0)
+        notebook.bind("<<NotebookTabChanged>>", selected, add="+")
+    return finish

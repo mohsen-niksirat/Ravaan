@@ -226,22 +226,9 @@ class SettingsWindow(SettingsPreviewMixin):
         nb.bind("<<NotebookTabChanged>>", lambda _e=None: _update_nav_highlight(nb.index("current")))
         _update_nav_highlight(0)
 
-        import ravan.ui.settings_builder as _sb
-        from ravan.ui.settings_autofix import build_autofix_section
-        from ravan.ui.settings_profiles import build_profiles_section
+        from ravan.ui.settings_builder import prepare_sections
 
-        for builder, tab_obj in (
-            (_sb.build_general_section, t_gen), (_sb.build_autofix_section if hasattr(_sb, "build_autofix_section") else build_autofix_section, t_af),
-            (_sb.build_prediction_section, t_pred), (_sb.build_hotkeys_section, t_hk),
-            (_sb.build_exclusions_section, t_excl), (build_profiles_section, t_prof),
-            (_sb.build_snippets_section, t_snip), (_sb.build_sync_section, t_sync),
-            (_sb.build_ai_voice_section, t_ai),
-        ):
-            builder(self, tab_obj.inner, 0, pad)
-        _sb.build_about_section(t_about.inner, getattr(self.cfg, "theme_mode", "auto"))
-
-        for tab in tabs_list:
-            tab.bind_recursive_scroll(tab.inner)
+        self._finish_sections = prepare_sections(self, tabs_list, nb, pad)
 
         def _filter_tabs(*_args: Any) -> None:
             q = self._search_entry.get().strip().lower() if hasattr(self, "_search_entry") else self._search_var.get().strip().lower()
@@ -404,6 +391,7 @@ class SettingsWindow(SettingsPreviewMixin):
     def _save(self) -> None:
         from ravan.ui.settings_save import save_settings_window
 
+        self._finish_sections()
         save_settings_window(self)
 
     def _sync_push(self) -> None:

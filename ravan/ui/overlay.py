@@ -241,6 +241,10 @@ class CandidateRow(tk.Frame):
         )
         self._meter.config(text=meter_txt, bg=row_bg, fg=meter_fg, font=f_badge)
 
+        layout_key = (is_horizontal, is_rtl, has_accent_bar, bool(badge_txt), bool(tag_txt), bool(meter_txt))
+        if getattr(self, "_layout_key", None) == layout_key:
+            return
+        self._layout_key = layout_key
         # Layout packing
         for w in (self._accent_bar, self._badge, self._text, self._tag, self._meter):
             w.pack_forget()
@@ -840,6 +844,7 @@ class OverlayWindow:
 
     def hide(self) -> None:
         self._cancel_fade_jobs()
+        self._root.minsize(1, 1)
         self._mode = "idle"
         self._candidates = []
         self._clip_items = []
@@ -958,6 +963,7 @@ class OverlayWindow:
                 pass
             self._fade_after = None
 
+        updating = self.predicting
         keep_selection = (
             self._mode == "predict"
             and self._candidates
@@ -973,7 +979,9 @@ class OverlayWindow:
             and self.visible
             and self._mode == "predict"
             and render_key == getattr(self, "_last_render_key", None)
+            and self._candidates == candidates
         ):
+            self._on_accept = on_accept
             return
         self._last_render_key = render_key
 
@@ -983,11 +991,26 @@ class OverlayWindow:
         self._on_accept = on_accept
         self._lang_label.pack_forget()
         self._render_candidates()
+        if updating:
+            # Keep the native window mapped and grow only when the content needs it.
+            self._root.update_idletasks()
+            width = max(self._root.winfo_width(), self._root.winfo_reqwidth())
+            self._root.minsize(width, 1)
+            from ravan.platform.winapi import get_monitor_work_area
+
+            left, top, right, bottom = get_monitor_work_area(self.current_x, self.current_y)
+            px = max(left + 8, min(self.current_x, right - width - 8))
+            py = max(top + 8, min(self.current_y, bottom - self._root.winfo_reqheight() - 8))
+            if (px, py) != (self.current_x, self.current_y):
+                self._root.geometry(f"+{px}+{py}")
+                self.current_x, self.current_y = px, py
+            return
 
         from ravan.core.predictor import is_arabic_persian
 
         is_rtl = any(is_arabic_persian(c) for cand in candidates for c in cand.text[:2])
         self._show_candidates_popup(x, y, height, is_rtl)
+        self._root.minsize(max(180 if not self.is_horizontal else 160, self._root.winfo_reqwidth()), 1)
 
     def _show_candidates_popup(self, x: int, y: int, height: int, is_rtl: bool) -> None:
         self._root.update_idletasks()
@@ -1102,15 +1125,16 @@ class OverlayWindow:
         is_rtl = any(ord(ch) > 127 for cand in self._candidates for ch in cand.text[:2])
         pack_side = "right" if is_rtl else "left"
 
-        # Clear existing packs completely so widget ordering is NEVER inverted!
-        if hasattr(self, "_grip"):
-            self._grip.pack_forget()
-        if hasattr(self, "_hint"):
+        layout_key = (tokens, pack_side, self._mode)
+        if getattr(self, "_popup_layout", None) != layout_key:
+            self._popup_layout = layout_key
+            if hasattr(self, "_grip"):
+                self._grip.pack_forget()
             self._hint.pack_forget()
-        for r in self._rows:
-            r.pack_forget()
-        for s in self._separators:
-            s.pack_forget()
+            self._clear_rows()
+        else:
+            for separator in self._separators[max(0, len(self._candidates) - 1):]:
+                separator.pack_forget()
 
         # 1. Grip Header packed at TOP
         is_custom = p.name.endswith("_custom")
@@ -1345,6 +1369,7 @@ class OverlayWindow:
         self._selected = 0
         self._lang_label.pack_forget()
         self._render_candidates()
+        self._root.minsize(1, 1)
         self._show_candidates_popup(x, y, height, False)
 
     def accept_clipboard_selected(self) -> str | None:

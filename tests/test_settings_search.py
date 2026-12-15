@@ -84,3 +84,25 @@ def test_settings_save_and_cancel_callbacks():
     except tk.TclError as exc:
         pytest.skip(f"Tkinter display not available: {exc}")
 
+
+
+def test_embedded_settings_load_on_selection_and_finish_before_save():
+    from unittest.mock import patch
+
+    root = tk.Tk()
+    root.withdraw()
+    win = SettingsWindow(Config(), parent=root)
+    try:
+        win.show()
+        win.tick()
+        assert not hasattr(win, "_prediction_ui_style_var")
+        win._nb.select(2)
+        win.tick()
+        assert win._prediction_ui_style_var.get() == win.cfg.prediction_ui_style
+        with patch("ravan.ui.settings_save.save_settings_window") as save:
+            win._save()
+            save.assert_called_once_with(win)
+            assert win._convert_var.get()
+    finally:
+        win._close()
+        root.destroy()

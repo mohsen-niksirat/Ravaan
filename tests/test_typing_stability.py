@@ -115,6 +115,21 @@ def test_overlay_position_stays_stable_during_consecutive_keystrokes():
         assert ov.current_x == first_x
         assert ov.current_y == first_y
 
+        # Real keystrokes change the list and can grow or shrink its tail.
+        from unittest.mock import patch
+
+        original_rows = tuple(ov._rows)
+        with patch.object(ov, "_show_no_activate") as show:
+            with patch.object(ov, "_place") as place:
+                ov.show_predictions(cands + [Candidate("سلامت", 0.8, CandidateKind.COMPLETION)], 490, 300)
+                ov.show_predictions(cands[1:], 480, 300)
+                show.assert_not_called()
+                place.assert_not_called()
+        assert tuple(ov._rows[:2]) == original_rows
+        assert ov._rows[0]._text.cget("text") == "سیستم"
+        assert not ov._rows[1].winfo_manager()
+        assert (ov.current_x, ov.current_y) == (first_x, first_y)
+
         # When hidden, coordinates reset
         ov.hide()
         assert ov.current_x == -1

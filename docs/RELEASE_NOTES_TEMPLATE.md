@@ -6,10 +6,8 @@
 
 ### Highlights
 
-- Navigate the redesigned settings panel with a persistent sidebar and Ctrl+F search.
-- Try Lagoon and Folio in Settings → Prediction. Both offer vertical and horizontal layouts with live previews.
-- Scroll over the popup to change the selection. Only the two affected rows refresh. Wheel navigation was inspired by [TinyFix](https://github.com/Aryan-mor/tinyfix-hotkey).
-- Unit conversions now ignore numeric overflow.
+- The prediction popup stays open as you type. Suggestions update in place and extra rows appear at the end.
+- Settings opens with the General panel and loads other sections on first use.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -32,9 +30,7 @@
 
 ### تغییرات این نسخه
 
-- پنل تنظیمات با نوار کناری جدید و جست‌وجو با Ctrl+F بازطراحی شد.
-- در بخش پیش‌بینی، سبک‌های Lagoon و Folio را با چیدمان عمودی یا افقی امتحان کنید.
-- با چرخ ماوس روی پنجرهٔ پیشنهادها جابه‌جا شوید. فقط دو ردیف تغییر یافته دوباره رسم می‌شوند.
-- خطای سرریز عددی مبدل واحد برطرف شد.
+- پنجرهٔ پیش‌بینی هنگام تایپ باز می‌ماند. متن پیشنهادها درجا تغییر می‌کند و ردیف‌های تازه به انتهای فهرست اضافه می‌شوند.
+- تنظیمات ابتدا بخش عمومی را نمایش می‌دهد و بخش‌های دیگر را هنگام اولین مراجعه بارگذاری می‌کند.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.
