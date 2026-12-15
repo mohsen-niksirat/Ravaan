@@ -33,9 +33,16 @@ jobs:
       - name: Lint with ruff
         run: ruff check .
 
+      # Exercise native hooks and UI Automation in a fresh interpreter.
+      - name: Run Windows diagnostics
+        if: runner.os == 'Windows'
+        timeout-minutes: 2
+        run: python -m pytest -vv tests/test_selftest.py
+
       - name: Run Windows test suite
         if: runner.os == 'Windows'
-        run: pytest
+        timeout-minutes: 6
+        run: python -m pytest --ignore=tests/test_selftest.py
 
       - name: Run cross-platform core tests
         if: runner.os != 'Windows'
