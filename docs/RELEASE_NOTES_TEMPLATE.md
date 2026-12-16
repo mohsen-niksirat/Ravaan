@@ -6,8 +6,8 @@
 
 ### Highlights
 
-- The prediction popup stays open as you type. Suggestions update in place and extra rows appear at the end.
-- Settings opens with the General panel and loads other sections on first use.
+- Longer Persian predictions expand to the left, keeping the right edge fixed. English predictions expand to the right.
+- The popup adjusts its position when it reaches the edge of the screen.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -30,7 +30,7 @@
 
 ### تغییرات این نسخه
 
-- پنجرهٔ پیش‌بینی هنگام تایپ باز می‌ماند. متن پیشنهادها درجا تغییر می‌کند و ردیف‌های تازه به انتهای فهرست اضافه می‌شوند.
-- تنظیمات ابتدا بخش عمومی را نمایش می‌دهد و بخش‌های دیگر را هنگام اولین مراجعه بارگذاری می‌کند.
+- با پیشنهادهای بلندتر فارسی، لبهٔ راست پنجره ثابت می‌ماند و پنجره به چپ گسترش می‌یابد. در انگلیسی، پنجره به سمت راست باز می‌شود.
+- نزدیک لبهٔ نمایشگر، موقعیت پنجره متناسب با فضای موجود تنظیم می‌شود.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

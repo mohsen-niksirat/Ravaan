@@ -5,6 +5,8 @@ from __future__ import annotations
 import time
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from ravan.core.config import Config
 from ravan.core.events import Candidate, CandidateKind
 from ravan.platform import winapi as w
@@ -135,5 +137,33 @@ def test_overlay_position_stays_stable_during_consecutive_keystrokes():
         assert ov.current_x == -1
         assert ov.current_y == -1
         assert ov._root.state() == "withdrawn"
+    finally:
+        ov.destroy()
+
+
+@pytest.mark.parametrize("layout", ["vertical", "horizontal"])
+def test_prediction_growth_direction_and_screen_bounds(layout):
+    from ravan.ui.overlay import OverlayWindow
+
+    ov = OverlayWindow(cfg=Config(prediction_ui_style="folio", prediction_layout=layout))
+    try:
+        with patch.object(w, "get_monitor_work_area", return_value=(0, 0, 1200, 800)):
+            for short, long, x, rtl in (
+                ("بر", "برنامه‌ریزی و مدیریت پروژه‌های سازمانی", 800, True),
+                ("go", "internationalization and localization", 200, False),
+                ("بر", "برنامه‌ریزی و مدیریت پروژه‌های سازمانی", 35, True),
+                ("go", "internationalization and localization", 1150, False),
+            ):
+                ov.show_predictions([Candidate(short, 0.9, CandidateKind.COMPLETION)], x, 200)
+                ov._root.update_idletasks()
+                before = ov._root.winfo_width()
+                start = ov.current_x
+                ov.show_predictions([Candidate(long, 0.9, CandidateKind.COMPLETION)], x, 200)
+                ov._root.update_idletasks()
+                after = ov._root.winfo_width()
+                assert after > before
+                target = start + before - after if rtl else start
+                assert ov.current_x == max(8, min(target, 1192 - after))
+                ov.hide()
     finally:
         ov.destroy()

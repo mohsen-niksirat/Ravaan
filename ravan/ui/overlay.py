@@ -963,7 +963,6 @@ class OverlayWindow:
                 pass
             self._fade_after = None
 
-        updating = self.predicting
         keep_selection = (
             self._mode == "predict"
             and self._candidates
@@ -983,6 +982,16 @@ class OverlayWindow:
         ):
             self._on_accept = on_accept
             return
+
+        from ravan.core.predictor import is_arabic_persian
+
+        # Use the first word's script so a secondary bilingual suggestion cannot flip the anchor.
+        is_rtl = next(
+            (is_arabic_persian(ch) for candidate in candidates for ch in candidate.text if ch.isalpha()),
+            False,
+        )
+        updating = self.predicting
+        previous_width = self._root.minsize()[0] if updating else 0
         self._last_render_key = render_key
 
         self._mode = "predict"
@@ -994,21 +1003,19 @@ class OverlayWindow:
         if updating:
             # Keep the native window mapped and grow only when the content needs it.
             self._root.update_idletasks()
-            width = max(self._root.winfo_width(), self._root.winfo_reqwidth())
+            width = max(previous_width, self._root.winfo_reqwidth())
             self._root.minsize(width, 1)
             from ravan.platform.winapi import get_monitor_work_area
 
             left, top, right, bottom = get_monitor_work_area(self.current_x, self.current_y)
-            px = max(left + 8, min(self.current_x, right - width - 8))
+            anchored_x = self.current_x + previous_width - width if is_rtl else self.current_x
+            px = max(left + 8, min(anchored_x, right - width - 8))
             py = max(top + 8, min(self.current_y, bottom - self._root.winfo_reqheight() - 8))
             if (px, py) != (self.current_x, self.current_y):
                 self._root.geometry(f"+{px}+{py}")
                 self.current_x, self.current_y = px, py
             return
 
-        from ravan.core.predictor import is_arabic_persian
-
-        is_rtl = any(is_arabic_persian(c) for cand in candidates for c in cand.text[:2])
         self._show_candidates_popup(x, y, height, is_rtl)
         self._root.minsize(max(180 if not self.is_horizontal else 160, self._root.winfo_reqwidth()), 1)
 
