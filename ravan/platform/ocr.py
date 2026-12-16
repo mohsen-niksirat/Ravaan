@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import sys
 import tempfile
@@ -14,7 +15,8 @@ from ravan.core.thesaurus import apply_homophone_fixes
 log = logging.getLogger(__name__)
 
 _PS_OCR_SCRIPT = r"""
-param([string]$ImagePath, [string]$LangTag)
+$ImagePath = $env:RAVAAN_OCR_IMAGE
+$LangTag = $env:RAVAAN_OCR_LANGUAGE
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -32,7 +34,7 @@ $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-O
 function Await($WinRtTask, $ResultType) {
     $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)
     $netTask = $asTask.Invoke($null, @($WinRtTask))
-    $netTask.Wait(-1) | Out-Null
+    $netTask.GetAwaiter().GetResult() | Out-Null
     return $netTask.Result
 }
 
@@ -111,18 +113,13 @@ def extract_text_from_image(
             "powershell",
             "-NoProfile",
             "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
             "-Command",
             _PS_OCR_SCRIPT,
-            "-ImagePath",
-            str(path),
-            "-LangTag",
-            lang,
         ]
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         res = subprocess.run(
             cmd,
+            env={**os.environ, "RAVAAN_OCR_IMAGE": str(path), "RAVAAN_OCR_LANGUAGE": lang},
             capture_output=True,
             text=True,
             encoding="utf-8",

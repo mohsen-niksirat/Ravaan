@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Preview keyboard layout repairs and mixed Finglish conversions in the offline editor. Preserve uppercase abbreviations and mixed-case names during live transliteration.
+- Paste and transform tables, JSON, links and lists in the offline editor. Read images with Windows OCR in a background worker. Recognition depends on installed OCR languages.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- اصلاح چیدمان و تبدیل فینگلیش در متن دوزبانه به ویراستار اضافه شد. هنگام تایپ فینگلیش، مخفف‌های بزرگ انگلیسی و نام‌هایی مثل VSCode حفظ می‌شوند.
+- تبدیل جدول، JSON، لینک، فهرست و متن کلیپ‌بورد در ویراستار. استخراج متن تصویر در پس‌زمینه با زبان‌های پشتیبانی‌شدهٔ OCR ویندوز انجام می‌شود.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

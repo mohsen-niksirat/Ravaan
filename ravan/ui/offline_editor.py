@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import ttk
+from concurrent.futures import ThreadPoolExecutor
+from tkinter import filedialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
 from ravan.core.editor import edit_text
@@ -11,6 +12,20 @@ from ravan.core.i18n import is_rtl, t
 from ravan.ui.theme import get_ui_font
 
 TOOLS = {
+    "unique": ("حذف سطرهای خالی و تکراری", "Unique nonempty lines"),
+    "sort": ("مرتب‌سازی سطرها", "Sort lines"),
+    "paste:clean_fa": ("پاک‌سازی متن", "Clean Persian"),
+    "paste:strip_harakat": ("حذف اعراب", "Remove diacritics"),
+    "paste:tsv_to_markdown": ("جدول به Markdown", "Table to Markdown"),
+    "paste:tsv_to_json": ("جدول به JSON", "Table to JSON"),
+    "paste:json_pretty": ("مرتب‌سازی JSON", "Format JSON"),
+    "paste:json_minify": ("فشرده‌سازی JSON", "Compact JSON"),
+    "paste:extract_links": ("استخراج لینک‌ها", "Extract links"),
+    "paste:extract_emails": ("استخراج ایمیل‌ها", "Extract email addresses"),
+    "paste:extract_numbers": ("استخراج اعداد", "Extract numbers"),
+    "paste:numbered_list": ("شماره‌گذاری سطرها", "Number lines"),
+    "paste:bullet_list": ("فهرست نشانه‌دار", "Bullet list"),
+    "paste:url_to_markdown": ("لینک به Markdown", "Links to Markdown"),
     "layout": ("اصلاح زبان اشتباه", "Repair keyboard layout"),
     "finglish": ("فینگلیش در متن دوزبانه", "Mixed Finglish"),
     "polish": ("ویرایش نگارشی", "Persian grammar"),
@@ -63,6 +78,47 @@ def open_editor(parent: tk.Misc) -> tk.Toplevel:
 
     ttk.Button(bar, text="پیش‌نمایش" if rtl else "Preview", command=preview).pack(side="left", padx=6)
     ttk.Button(bar, text="کپی نتیجه" if rtl else "Copy result", command=copy).pack(side="left")
+    inputs = ttk.Frame(body)
+    inputs.pack(before=bar, fill="x", pady=(0, 8))
+
+    def paste():
+        try:
+            content = window.clipboard_get()
+        except tk.TclError:
+            status.set("متنی در کلیپ‌بورد نیست" if rtl else "No clipboard text")
+            return
+        source.insert("insert", content)
+
+    def read_image():
+        from ravan.platform.ocr import extract_text_from_image
+
+        path = filedialog.askopenfilename(parent=window, filetypes=[("Images", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff")])
+        if not path:
+            return
+        ocr.configure(state="disabled")
+        status.set("در حال خواندن تصویر…" if rtl else "Reading image…")
+        pool = ThreadPoolExecutor(max_workers=1)
+        task = pool.submit(extract_text_from_image, path)
+        pool.shutdown(wait=False)
+
+        def finish():
+            if not task.done():
+                window.after(100, finish)
+                return
+            ocr.configure(state="normal")
+            content = task.result() if task.exception() is None else ""
+            if content:
+                source.insert("insert", content)
+                status.set("")
+            else:
+                status.set("متنی پیدا نشد. زبان OCR ویندوز را بررسی کنید." if rtl else
+                           "No text found. Check Windows OCR language support.")
+
+        finish()
+
+    ttk.Button(inputs, text="چسباندن" if rtl else "Paste", command=paste).pack(side="left")
+    ocr = ttk.Button(inputs, text="متن از تصویر" if rtl else "Image to text", command=read_image)
+    ocr.pack(side="left", padx=6)
     window.bind("<Control-Return>", lambda _: preview())
     source.focus_set()
     return window

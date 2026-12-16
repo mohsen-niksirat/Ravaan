@@ -17,6 +17,14 @@ _REPEAT = re.compile(r"(?<![\w‌])([آ-ی‌]{2,})(?:[ \t]+\1)+(?![\w‌])")
 
 
 def edit_text(text: str, mode: str) -> str:
+    if mode.startswith("paste:"):
+        from .advanced_paste import transform_clipboard_content
+
+        return transform_clipboard_content(text, mode.removeprefix("paste:"))
+    if mode == "unique":
+        return "\n".join(dict.fromkeys(line for line in text.splitlines() if line.strip()))
+    if mode == "sort":
+        return "\n".join(sorted(text.splitlines(), key=str.casefold))
     if mode in ("layout", "finglish"):
         from .mixed_text import convert_mixed
 
