@@ -184,3 +184,21 @@ def test_prediction_latency_benchmark():
     # Must remain strictly < 15ms per keystroke (usually < 1ms)
     assert avg_ms < 15.0, f"Average latency too high: {avg_ms:.2f}ms"
 
+
+
+def test_long_context_is_local_and_counted_once():
+    from ravan.core.learning import UserLearningEngine
+
+    learning = UserLearningEngine(auto_load=False)
+    pred = DictPredictor(learning_engine=learning)
+    pred.record_selection("فردا", "لطفا نتیجه را تا ساعت", "work")
+    pred.record_selection("امروز", "لطفا گزارش را تا ساعت", "work")
+    assert learning.word_counts["فردا"] == 1
+    assert pred.predict("", "لطفا نتیجه را تا ساعت", 1, "work")[0].text == "فردا"
+    assert pred.predict("", "لطفا گزارش را تا ساعت", 1, "work")[0].text == "امروز"
+
+
+def test_persian_forms_and_phrase_suffix():
+    pred = _pred()
+    assert "می‌خواهم" in [c.text for c in pred.predict("میخوا", "", 5)]
+    assert "you very much" in [c.text for c in pred.predict("yo", "thank", 5)]

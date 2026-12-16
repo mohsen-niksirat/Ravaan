@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Prediction ranking reuses context totals per query. Recent lookups stay cached during long sessions. Windows diagnostics run separately during packaging.
+- Session-only five-word context per app, Persian verb suggestions, and phrase suffix insertion. Each learned transition counts once.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- موتور پیش‌بینی مجموع فراوانی‌ها را برای هر درخواست یک بار محاسبه می‌کند و جست‌وجوهای اخیر را در حافظه نگه می‌دارد. تست تشخیص ویندوز در فرایند انتشار جداگانه اجرا می‌شود.
+- پیشنهادهای وابسته به پنج واژهٔ اخیر در هر برنامه، صرف فعل‌های رایج فارسی و درج ادامهٔ عبارت بدون تکرار متن.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

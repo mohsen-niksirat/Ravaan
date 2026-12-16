@@ -372,7 +372,7 @@ class RavanApp(
 
         lang_tag = self._active_layout_tag
         prev_context = (
-            self.journal.previous_context(2)
+            self.journal.previous_context(5)
             if hasattr(self.journal, "previous_context")
             else getattr(self.journal, "previous_word", lambda: None)()
         )
@@ -409,7 +409,7 @@ class RavanApp(
             from ravan.core.normalizer import is_numeric_or_symbol_token
 
             if not is_numeric_or_symbol_token(word):
-                self.predictor.record_selection(word, context=prev_context)
+                self.predictor.record_selection(word, context=prev_context, app_name=app_name)
         return False
 
     def _on_overlay_moved(self, x: int, y: int) -> None:
@@ -431,7 +431,7 @@ class RavanApp(
 
         word = self.journal.last_word()
         prev_context = (
-            self.journal.previous_context(2)
+            self.journal.previous_context(5)
             if hasattr(self.journal, "previous_context")
             else getattr(self.journal, "previous_word", lambda: None)()
         )

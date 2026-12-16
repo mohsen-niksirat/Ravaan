@@ -316,7 +316,7 @@ class AppPollingMixin:
                 set_popup_visible(False)
             return
         context_word = (
-            self.journal.previous_context(2)
+            self.journal.previous_context(5)
             if hasattr(self.journal, "previous_context")
             else (
                 self.journal.previous_word()

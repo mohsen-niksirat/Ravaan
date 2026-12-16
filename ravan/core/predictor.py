@@ -247,13 +247,24 @@ class DictPredictor(Predictor):
         key = word.strip().lower()
         if key and not is_numeric_or_symbol_token(word):
             self._selection_counts[key] = self._selection_counts.get(key, 0) + 1
-            self.learning.learn_word(word, app_name=app_name)
-            if context:
-                parts = context.strip().split()
-                if len(parts) >= 2:
-                    self.learning.learn_trigram(parts[-2], parts[-1], word, app_name=app_name)
-                if parts:
-                    self.learning.learn_transition(parts[-1], word, app_name=app_name)
+            parts = (context or "").lower().split()
+            if len(parts) >= 2:
+                self.learning.learn_trigram(parts[-2], parts[-1], word, app_name=app_name)
+            elif parts:
+                self.learning.learn_transition(parts[-1], word, app_name=app_name)
+            else:
+                self.learning.learn_word(word, app_name=app_name)
+            if self.learning.learning_enabled and is_valid_prediction_context_word(word):
+                recent = self.learning.recent_contexts
+                for size in range(3, min(len(parts), 5) + 1):
+                    window = parts[-size:]
+                    if not all(is_valid_prediction_context_word(token) for token in window):
+                        break
+                    context_key = ((app_name or "").lower(), *window)
+                    recent[context_key] = word
+                    recent.move_to_end(context_key)
+                    if len(recent) > 2048:
+                        recent.popitem(last=False)
             # Deferred write: the full model serialize + DPAPI encrypt used to run
             # synchronously on every completed word — the main source of typing lag.
             self.learning.save(lazy=True)
@@ -369,6 +380,18 @@ class DictPredictor(Predictor):
                 )
                 seen_texts.add(w)
 
+        compact = prefix.replace("\u200c", "")
+        if compact.startswith("می") and len(compact) >= 5:
+            for stem in ("خواه", "خواست", "توان", "توانست", "نویس", "نوشت", "دان", "بین", "گوی", "رفت", "کن", "کرد"):
+                for ending in ("م", "ی", "د", "یم", "ید", "ند"):
+                    if stem in ("خواست", "توانست", "نوشت", "رفت", "کرد") and ending == "د":
+                        ending = ""
+                    form = f"می\u200c{stem}{ending}"
+                    if (("می" + stem + ending).startswith(compact) and form != prefix
+                            and form not in seen_texts and form not in self.ignored_words):
+                        candidates.append(Candidate(form, 5.0, CandidateKind.COMPLETION))
+                        seen_texts.add(form)
+
         # 2. Dictionary completions with smoothed context ranking
         scan_limit = max(limit * 3, 20)
         c_words = context.strip().split() if context else []
@@ -410,6 +433,8 @@ class DictPredictor(Predictor):
                 context, prefix=prefix, limit=3, app_name=app_name
             )
             for sent in sentence_cands:
+                if context and sent.lower().startswith(context.lower() + " "):
+                    sent = sent[len(context) + 1:]
                 if sent not in seen_texts and sent.lower() != prefix.lower():
                     completions.append(
                         Candidate(

@@ -6,6 +6,7 @@ import json
 import logging
 import re
 import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -99,6 +100,7 @@ class UserLearningEngine:
         self.transitions: dict[str, dict[str, float]] = {}
         self.trigrams: dict[str, dict[str, float]] = {}
         self.app_word_counts: dict[str, dict[str, float]] = {}
+        self.recent_contexts: OrderedDict[tuple[str, ...], str] = OrderedDict()
         self.last_decay_time: float = time.time()
         self.half_life_days: float = 30.0
         self._top_cache: list[str] | None = None
@@ -154,7 +156,6 @@ class UserLearningEngine:
             or is_numeric_or_symbol_token(target)
         ):
             return
-        self.learn_word(target, app_name=app_name)
         self.learn_transition(k2, target, app_name=app_name)
         tri_map = self.trigrams.setdefault(f"{k1.lower()} {k2.lower()}", {})
         tri_map[target] = tri_map.get(target, 0.0) + 1.0
@@ -209,6 +210,14 @@ class UserLearningEngine:
         if not is_valid_prediction_context_word(w2):
             return []
 
+        recent = None
+        if self.learning_enabled:
+            for size in range(min(len(words), 5), 2, -1):
+                key = ((app_name or "").lower(), *[w.lower() for w in words[-size:]])
+                recent = self.recent_contexts.get(key)
+                if recent:
+                    break
+
         candidates: set[str] = set()
         if w1 and w2:
             candidates.update(self.trigrams.get(f"{w1.lower()} {w2.lower()}", {}).keys())
@@ -239,7 +248,10 @@ class UserLearningEngine:
             for c in candidates
         ]
         scored.sort(key=lambda item: (-item[1], item[0]))
-        return [w for w, _ in scored[:limit]]
+        ranked = [w for w, _ in scored]
+        if recent and recent in self.word_counts:
+            ranked = [recent] + [w for w in ranked if w != recent]
+        return ranked[:limit]
 
     def predict_sentence_continuations(
         self, context: str, prefix: str = "", limit: int = 3, app_name: str | None = None
@@ -350,6 +362,7 @@ class UserLearningEngine:
             return 0
 
         if not merge:
+            self.recent_contexts.clear()
             self.word_counts.clear()
             self.transitions.clear()
             self.trigrams.clear()
@@ -385,6 +398,7 @@ class UserLearningEngine:
 
     def clear_learned_data(self) -> None:
         """Clear all user learned vocabulary, transitions, trigrams, and per-app weights."""
+        self.recent_contexts.clear()
         self.word_counts.clear()
         self.transitions.clear()
         self.trigrams.clear()
