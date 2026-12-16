@@ -29,9 +29,13 @@ jobs:
           pip install .[dev] pyyaml
           pip install pyinstaller
 
+      - name: Run Windows diagnostics
+        timeout-minutes: 2
+        run: python -m pytest -vv tests/test_selftest.py
+
       - name: Run test suite
-        run: |
-          pytest
+        timeout-minutes: 6
+        run: python -m pytest --ignore=tests/test_selftest.py
 
       - name: Build portable executable
         run: |

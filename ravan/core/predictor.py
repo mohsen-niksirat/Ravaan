@@ -375,14 +375,15 @@ class DictPredictor(Predictor):
         w1 = c_words[-2] if len(c_words) >= 2 else None
         w2 = c_words[-1] if c_words else None
 
+        score_context = self.learning.context_scorer(w2, w1) if w2 else None
         for entry in dict_.completions(prefix, scan_limit):
             if entry.word.lower() != prefix.lower() and entry.word not in seen_texts:
                 boost = (
                     self._selection_counts.get(entry.word.lower(), 0)
                     + self.learning.get_word_boost(entry.word, app_name=app_name)
                 )
-                if w2:
-                    smoothed_score = self.learning.compute_smoothed_score(entry.word, w2=w2, w1=w1)
+                if score_context:
+                    smoothed_score = score_context(entry.word)
                     boost += smoothed_score * 80.0
 
                 if entry.rank == 0:

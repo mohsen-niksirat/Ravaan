@@ -120,3 +120,15 @@ def test_binary_dictionary_roundtrip(tmp_path):
     d.close()
 
 
+
+
+def test_completions_keep_recent_queries_and_isolate_results():
+    dictionary = Dictionary.english()
+    for i in range(1024):
+        dictionary.completions(f"unused{i}", 3)
+    words = dictionary.completions("pro", 3)
+    assert words
+    words.clear()
+    assert dictionary.completions("pro", 3)
+    assert ("pro", 3) in dictionary._completions_cache
+    assert len(dictionary._completions_cache) == 1024

@@ -7,6 +7,7 @@ import logging
 import mmap
 import os
 import struct
+from collections import OrderedDict
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -352,7 +353,7 @@ class Dictionary:
         self._file_handle: Any = None
         self._top_cached_by_len: dict[int, list[tuple[DictEntry, str]]] | None = None
         self._single_char_top: dict[str, list[DictEntry]] | None = None
-        self._completions_cache: dict[tuple[str, int], list[DictEntry]] = {}
+        self._completions_cache: OrderedDict[tuple[str, int], list[DictEntry]] = OrderedDict()
 
         if _mmap_info is not None:
             self._mmap, self._count, self._file_handle = _mmap_info
@@ -608,15 +609,18 @@ class Dictionary:
     def completions(self, prefix: str, limit: int) -> list[DictEntry]:
         prefix_lower = prefix.lower()
         cache_key = (prefix_lower, limit)
-        if cache_key in self._completions_cache:
-            return self._completions_cache[cache_key]
+        cached = self._completions_cache.pop(cache_key, None)
+        if cached is not None:
+            self._completions_cache[cache_key] = cached
+            return cached.copy()
 
         res = self._raw_completions(prefix_lower, limit)
         if "\u200c" in prefix_lower and len(res) < limit:
             res = self._completions_with_zwnj(prefix_lower, limit, res)
 
-        if len(self._completions_cache) < 1024:
-            self._completions_cache[cache_key] = res
+        self._completions_cache[cache_key] = res.copy()
+        if len(self._completions_cache) > 1024:
+            self._completions_cache.popitem(last=False)
         return res
 
     def _ensure_single_char_top(self) -> dict[str, list[DictEntry]]:

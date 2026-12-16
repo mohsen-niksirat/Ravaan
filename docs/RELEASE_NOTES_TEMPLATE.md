@@ -6,8 +6,7 @@
 
 ### Highlights
 
-- Longer Persian predictions expand to the left, keeping the right edge fixed. English predictions expand to the right.
-- The popup adjusts its position when it reaches the edge of the screen.
+- Prediction ranking reuses context totals per query. Recent lookups stay cached during long sessions. Windows diagnostics run separately during packaging.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -30,7 +29,6 @@
 
 ### تغییرات این نسخه
 
-- با پیشنهادهای بلندتر فارسی، لبهٔ راست پنجره ثابت می‌ماند و پنجره به چپ گسترش می‌یابد. در انگلیسی، پنجره به سمت راست باز می‌شود.
-- نزدیک لبهٔ نمایشگر، موقعیت پنجره متناسب با فضای موجود تنظیم می‌شود.
+- موتور پیش‌بینی مجموع فراوانی‌ها را برای هر درخواست یک بار محاسبه می‌کند و جست‌وجوهای اخیر را در حافظه نگه می‌دارد. تست تشخیص ویندوز در فرایند انتشار جداگانه اجرا می‌شود.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

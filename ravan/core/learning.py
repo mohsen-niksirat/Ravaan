@@ -170,33 +170,34 @@ class UserLearningEngine:
         self, w3: str, w2: str | None = None, w1: str | None = None, alpha: float = 0.4
     ) -> float:
         """Compute stupid backoff and linear interpolation score for w3 given context (w1, w2)."""
-        c123, c12 = 0.0, 0.0
-        if w1 and w2:
-            tri = self.trigrams.get(f"{w1.lower()} {w2.lower()}", {})
-            c123, c12 = tri.get(w3, 0.0), sum(tri.values())
+        return self.context_scorer(w2, w1, alpha)(w3)
 
-        c23, c2 = 0.0, 0.0
-        if w2:
-            bi = self.transitions.get(w2) or self.transitions.get(w2.lower(), {})
-            c23, c2 = bi.get(w3, 0.0), sum(bi.values())
-
-        c3 = self.word_counts.get(w3, 0.0)
+    def context_scorer(self, w2: str | None, w1: str | None, alpha: float = 0.4):
+        """Compute shared denominators once per prediction, without a persistent score cache."""
+        tri = self.trigrams.get(f"{w1.lower()} {w2.lower()}", {}) if w1 and w2 else {}
+        bi = (self.transitions.get(w2) or self.transitions.get(w2.lower(), {})) if w2 else {}
+        c12, c2 = sum(tri.values()), sum(bi.values())
         total_n = max(1.0, sum(self.word_counts.values()))
 
-        # Stupid Backoff
-        if c123 > 0.0 and c12 > 0.0:
-            sb = c123 / c12
-        elif c23 > 0.0 and c2 > 0.0:
-            sb = alpha * (c23 / c2)
-        else:
-            sb = (alpha**2) * ((c3 + 0.5) / (total_n + 50.0))
+        def score(w3: str) -> float:
+            c123, c23 = tri.get(w3, 0.0), bi.get(w3, 0.0)
+            c3 = self.word_counts.get(w3, 0.0)
+            # Stupid Backoff
+            if c123 > 0.0 and c12 > 0.0:
+                sb = c123 / c12
+            elif c23 > 0.0 and c2 > 0.0:
+                sb = alpha * (c23 / c2)
+            else:
+                sb = (alpha**2) * ((c3 + 0.5) / (total_n + 50.0))
 
-        # Linear Interpolation
-        p_tri = (c123 / c12) if c12 > 0.0 else 0.0
-        p_bi = (c23 / c2) if c2 > 0.0 else 0.0
-        interp = (0.60 * p_tri) + (0.28 * p_bi) + (0.12 * ((c3 + 0.5) / (total_n + 50.0)))
+            # Linear Interpolation
+            p_tri = (c123 / c12) if c12 > 0.0 else 0.0
+            p_bi = (c23 / c2) if c2 > 0.0 else 0.0
+            interp = (0.60 * p_tri) + (0.28 * p_bi) + (0.12 * ((c3 + 0.5) / (total_n + 50.0)))
 
-        return (sb * 0.5) + (interp * 0.5)
+            return (sb * 0.5) + (interp * 0.5)
+
+        return score
 
     def predict_next_words(self, context: str, limit: int = 5, app_name: str | None = None) -> list[str]:
         raw = context.strip()
@@ -232,11 +233,12 @@ class UserLearningEngine:
                 if len(candidates) >= limit + 5:
                     break
 
+        score = self.context_scorer(w2, w1)
         scored = [
-            (c, self.compute_smoothed_score(c, w2=w2, w1=w1) * 100.0 + self.get_word_boost(c, app_name=app_name) * 2.0)
+            (c, score(c) * 100.0 + self.get_word_boost(c, app_name=app_name) * 2.0)
             for c in candidates
         ]
-        scored.sort(key=lambda item: item[1], reverse=True)
+        scored.sort(key=lambda item: (-item[1], item[0]))
         return [w for w, _ in scored[:limit]]
 
     def predict_sentence_continuations(
