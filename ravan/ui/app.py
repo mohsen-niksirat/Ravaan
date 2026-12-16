@@ -15,6 +15,7 @@ from ravan.core.config import Config, load_config
 from ravan.core.events import Candidate
 from ravan.core.journal import KeystrokeJournal
 from ravan.core.layout import LayoutMapper
+from ravan.core.network import set_offline
 from ravan.core.predictor import DictPredictor
 from ravan.core.snippet import SnippetEngine
 from ravan.platform import winapi as w
@@ -48,6 +49,7 @@ class RavanApp(
     def __init__(self, cfg: Config | None = None, overlay: OverlayWindow | None = None) -> None:
         w.enable_dpi_awareness()
         self.cfg = cfg or load_config()
+        set_offline(self.cfg.strict_offline)
         self.mapper = LayoutMapper()
         self.predictor = DictPredictor.from_config(self.cfg)
         self.snippets = SnippetEngine.from_config(self.cfg)
@@ -235,6 +237,7 @@ class RavanApp(
             selection_counts = dict(getattr(old_predictor, "_selection_counts", {}))
 
         self.cfg = cfg
+        set_offline(cfg.strict_offline)
         self.predictor = DictPredictor.from_config(cfg)
         self.predictor.session_suppressed.update(session_suppressed)
         self.predictor._selection_counts.update(selection_counts)

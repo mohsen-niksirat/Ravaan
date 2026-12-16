@@ -34,6 +34,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional ravan:// deep link URL",
     )
     args = parser.parse_args(argv)
+    from ravan.core.config import load_config
+    from ravan.core.network import set_offline
+
+    set_offline(load_config().strict_offline)
 
     if args.url and (args.url.startswith("ravan://") or args.url.startswith("ravan:")):
         from ravan.platform.protocol import parse_protocol_url

@@ -88,6 +88,10 @@ def main(argv: list[str] | None = None) -> int:
     p_ocr.add_argument("path", help="Image file path")
 
     args = parser.parse_args(argv)
+    from ravan.core.config import load_config
+    from ravan.core.network import set_offline
+
+    set_offline(load_config().strict_offline)
     if args.version or args.check_updates:
         if args.version:
             from ravan import __version__
@@ -266,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "ignore":
-        from ravan.core.config import load_config, save_config
+        from ravan.core.config import save_config
 
         cfg = load_config()
         if args.action == "list":

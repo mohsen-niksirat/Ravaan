@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ravan.core.config import config_dir
+from ravan.core.network import open_request
 
 log = logging.getLogger(__name__)
 
@@ -221,7 +222,7 @@ def push_to_gist(
         method="PATCH",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_request(req, timeout=timeout) as resp:
             if resp.status not in (200, 201):
                 return {"ok": False, "error": f"HTTP {resp.status}"}
             now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -263,7 +264,7 @@ def pull_from_gist(
         method="GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_request(req, timeout=timeout) as resp:
             if resp.status != 200:
                 return {"ok": False, "error": f"HTTP {resp.status}"}
             data = json.loads(resp.read().decode("utf-8"))

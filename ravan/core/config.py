@@ -94,6 +94,7 @@ class Config:
     clean_clipboard_hotkey: HotkeySpec = field(default_factory=lambda: HotkeySpec("F12", ["Ctrl", "Shift"]))
     digits_hotkey: HotkeySpec = field(default_factory=lambda: HotkeySpec("N", ["Ctrl", "Alt"]))
     inline_calc_enabled: bool = True
+    strict_offline: bool = False
     sound_feedback_enabled: bool = False
     undo_autocorrect_hotkey: HotkeySpec = field(default_factory=lambda: HotkeySpec("Z", ["Ctrl", "Shift"]))
     fix_punctuation_spacing: bool = True
@@ -523,6 +524,7 @@ def config_from_dict(raw_data: dict[str, Any]) -> Config:
         clean_clipboard_hotkey=_hotkey_from_dict(data.get("clean_clipboard_hotkey"), HotkeySpec("F12", ["Ctrl", "Shift"])),
         digits_hotkey=_hotkey_from_dict(data.get("digits_hotkey"), HotkeySpec("N", ["Ctrl", "Alt"])),
         inline_calc_enabled=bool(data.get("inline_calc_enabled", True)),
+        strict_offline=bool(data.get("strict_offline", False)),
         sound_feedback_enabled=bool(data.get("sound_feedback_enabled", False)),
         undo_autocorrect_hotkey=_hotkey_from_dict(data.get("undo_autocorrect_hotkey"), HotkeySpec("Z", ["Ctrl", "Shift"])),
         fix_punctuation_spacing=bool(data.get("fix_punctuation_spacing", True)),

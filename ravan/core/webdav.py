@@ -10,6 +10,7 @@ import urllib.request
 from datetime import datetime
 from typing import Any
 
+from ravan.core.network import open_request
 from ravan.core.sync import _sanitize_error, make_local_backup, snippet_to_dict
 
 log = logging.getLogger(__name__)
@@ -75,7 +76,7 @@ class WebDAVClient:
                 method="PUT",
             )
             try:
-                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                with open_request(req, timeout=timeout) as resp:
                     if resp.status not in (200, 201, 204):
                         return {"ok": False, "error": f"HTTP {resp.status} on {filename}"}
             except urllib.error.HTTPError as err:
@@ -116,7 +117,7 @@ class WebDAVClient:
         words_url = f"{self.url}/user_words.txt"
         req = urllib.request.Request(words_url, headers=headers, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 if resp.status == 200:
                     text = resp.read().decode("utf-8")
                     words = [
@@ -137,7 +138,7 @@ class WebDAVClient:
         snip_url = f"{self.url}/snippets.json"
         req = urllib.request.Request(snip_url, headers=headers, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 if resp.status == 200:
                     raw = json.loads(resp.read().decode("utf-8"))
                     snippets = [
@@ -159,7 +160,7 @@ class WebDAVClient:
         learn_url = f"{self.url}/learning_profile.json"
         req = urllib.request.Request(learn_url, headers=headers, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 if resp.status == 200:
                     raw_learn = json.loads(resp.read().decode("utf-8"))
                     if isinstance(raw_learn, dict):

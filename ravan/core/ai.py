@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from ravan.core.crypto import decrypt_secret, encrypt_secret
+from ravan.core.network import open_request
 
 log = logging.getLogger(__name__)
 
@@ -170,7 +171,7 @@ class OllamaProvider(AIProvider):
     def generate(self, prompt: str, timeout: float = 30.0) -> str:
         req = self._build_request(prompt, stream=False)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
                 return str(result.get("response", "")).strip()
         except urllib.error.URLError as exc:
@@ -185,7 +186,7 @@ class OllamaProvider(AIProvider):
     ) -> Iterator[str]:
         req = self._build_request(prompt, stream=True)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 for raw_line in resp:
                     if cancel_event is not None and cancel_event.is_set():
                         break
@@ -258,7 +259,7 @@ class OpenAICompatibleProvider(AIProvider):
     def generate(self, prompt: str, timeout: float = 30.0) -> str:
         req = self._build_chat_request(prompt, stream=False)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
                 choices = result.get("choices", [])
                 if choices:
@@ -280,7 +281,7 @@ class OpenAICompatibleProvider(AIProvider):
     ) -> Iterator[str]:
         req = self._build_chat_request(prompt, stream=True)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 for raw_line in resp:
                     if cancel_event is not None and cancel_event.is_set():
                         break
@@ -317,7 +318,7 @@ def list_ollama_models(endpoint_url: str = "http://localhost:11434", timeout: fl
     """Query local Ollama `/api/tags` endpoint and return installed model names."""
     base = (endpoint_url or "http://localhost:11434").rstrip("/")
     req = urllib.request.Request(f"{base}/api/tags", method="GET")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with open_request(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     models = data.get("models", [])
     return [str(m.get("name", "")).strip() for m in models if isinstance(m, dict) and m.get("name")]
@@ -345,7 +346,7 @@ def probe_provider_connection(
             headers={"Authorization": f"Bearer {api_key}"},
             method="GET",
         )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_request(req, timeout=timeout) as resp:
             if 200 <= getattr(resp, "status", 200) < 300:
                 return True, f"Connected ({pid})"
             return False, f"HTTP {getattr(resp, 'status', '?')}"

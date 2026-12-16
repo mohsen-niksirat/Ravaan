@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from ravan.core.config import config_dir
+from ravan.core.network import open_request
 
 log = logging.getLogger(__name__)
 
@@ -179,7 +180,7 @@ class ModelManager:
         )
         downloaded = 0
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 hdr_len = resp.headers.get("Content-Length")
                 total = int(hdr_len) if hdr_len and str(hdr_len).isdigit() else spec.size_mb * 1024 * 1024
                 if on_progress:

@@ -20,6 +20,7 @@ from typing import Any
 
 from ravan.core.crypto import decrypt_secret
 from ravan.core.model_manager import ModelManager
+from ravan.core.network import open_request
 from ravan.core.normalizer import normalize_persian
 from ravan.core.transform import normalize_text
 
@@ -348,7 +349,7 @@ class VoiceEngine:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 return str(data.get("text", "")).strip()
         except urllib.error.HTTPError as exc:
@@ -386,15 +387,3 @@ class VoiceEngine:
             self._latest_rms = 0.0
             self._rms_history = deque([0.0] * 18, maxlen=18)
             log.info("Voice recording cancelled and buffer discarded")
-
-
-def transcribe_local_file(path: str, model: str, language: str) -> str:
-    """Read a bounded PCM recording using only the local dictation backend."""
-    with wave.open(path, "rb") as audio:
-        if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (16000, 1, 2):
-            raise ValueError("Expected 16 kHz mono PCM16")
-        if audio.getnframes() > 600 * 16000:
-            raise ValueError("Recording exceeds ten minutes")
-        data = audio.readframes(audio.getnframes())
-    engine = VoiceEngine(model_name=model, language=language, mode="offline")
-    return postprocess_dictation(engine._run_local_asr(data))

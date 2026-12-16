@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Optional whisper.cpp support. Set RAVAAN_WHISPER_CLI to the absolute path of whisper-cli.exe, install a model in AI & Voice and restart. The editor accepts mono 16 kHz PCM16 WAV recordings up to ten minutes.
+- Enable Strict offline in General to block new built-in HTTP requests, including local Ollama, sync, updates, online predictions and downloads. Existing in-flight transfers are unaffected. The setting defaults to off.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- برای گفتار محلی، مسیر کامل whisper-cli.exe را در RAVAAN_WHISPER_CLI قرار دهید، مدل را از بخش هوش مصنوعی و صدا دریافت و روان را دوباره اجرا کنید. فایل WAV تک‌کانالهٔ ۱۶ کیلوهرتز و ۱۶ بیتی تا ده دقیقه در ویراستار پذیرفته می‌شود.
+- گزینهٔ آفلاین سخت‌گیرانه در تنظیمات عمومی، درخواست‌های HTTP جدید روان را از جمله همگام‌سازی، به‌روزرسانی، دانلود، پیش‌بینی اینترنتی و Ollama مسدود می‌کند. انتقال‌های در حال اجرا ادامه می‌یابند. این گزینه پیش‌فرض خاموش است.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

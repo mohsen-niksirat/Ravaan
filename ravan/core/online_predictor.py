@@ -12,6 +12,7 @@ from collections import OrderedDict
 from typing import Any
 
 from ravan.core.events import Candidate, CandidateKind
+from ravan.core.network import open_request
 from ravan.core.normalizer import normalize_persian
 from ravan.core.translit import TranslitEngine
 
@@ -76,7 +77,7 @@ def fetch_google_input_suggestions(
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_request(req, timeout=timeout) as resp:
             payload = json.loads(resp.read().decode("utf-8", errors="replace"))
     except Exception as exc:  # noqa: BLE001
         log.debug("Google Input Tools request skipped/fell back offline: %s", exc)

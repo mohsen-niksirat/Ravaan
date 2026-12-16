@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ravan import __version__
+from ravan.core.network import open_request
 
 log = logging.getLogger(__name__)
 
@@ -159,7 +160,7 @@ def check_for_updates(
         headers=headers,
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
+        with open_request(req, timeout=timeout) as response:
             if response.status != 200:
                 return {
                     "has_update": False,
@@ -320,7 +321,7 @@ def download_and_launch_installer(
     )
     try:
         hasher = hashlib.sha256()
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_request(req, timeout=timeout) as resp:
             total_size = int(resp.headers.get("Content-Length", 0))
             downloaded = 0
             chunk_size = 64 * 1024

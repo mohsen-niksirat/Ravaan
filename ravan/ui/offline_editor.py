@@ -101,7 +101,7 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
         status.set("در حال پردازش…" if rtl else "Processing…")
         pool = ThreadPoolExecutor(max_workers=1)
         if audio:
-            from ravan.core.voice import transcribe_local_file
+            from ravan.core.voice_file import transcribe_local_file
 
             task = pool.submit(transcribe_local_file, path, getattr(cfg, "voice_model_id", "whisper-base"),
                                getattr(cfg, "voice_language", "fa"))

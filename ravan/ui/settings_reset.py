@@ -27,6 +27,8 @@ def reset_tab_defaults(win: Any, tab_name: str) -> None:
             win._ui_language_var.set(t("settings.lang_auto", "Auto (follow Windows)"))
         if hasattr(win, "_startup_var"):
             win._startup_var.set(d.launch_at_startup)
+        if hasattr(win, "_offline_var"):
+            win._offline_var.set(d.strict_offline)
         if hasattr(win, "_sound_var"):
             win._sound_var.set(d.sound_feedback_enabled)
         if hasattr(win, "_cliphist_var"):

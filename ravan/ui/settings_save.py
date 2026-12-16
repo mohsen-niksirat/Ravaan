@@ -339,6 +339,10 @@ def save_settings_window(win: Any) -> None:
         except (ValueError, TypeError):
             cfg.sync_interval_min = 0
 
+    if hasattr(win, "_offline_var"):
+        cfg.strict_offline = win._offline_var.get()
+    if hasattr(win, "_sound_var"):
+        cfg.sound_feedback_enabled = win._sound_var.get()
     save_config(cfg)
     if win.on_saved:
         win.on_saved(cfg)

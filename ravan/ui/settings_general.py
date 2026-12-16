@@ -293,6 +293,9 @@ def build_general_section(win: Any, frm: ttk.Frame, start_row: int, pad: dict[st
     ).grid(row=c2_r, column=0, columnspan=3, sticky="ew", padx=10, pady=4)
     c2_r += 1
 
+    win._offline_var = tk.BooleanVar(value=win.cfg.strict_offline)
+    FluentToggleSwitch(card2, text="آفلاین سخت‌گیرانه (مسدود کردن همهٔ درخواست‌ها، حتی Ollama)" if rtl else "Strict offline (block all requests, including Ollama)", variable=win._offline_var, palette=palette, rtl=rtl).grid(row=c2_r, column=0, columnspan=3, sticky="ew", padx=10, pady=4)
+    c2_r += 1
     win._sound_var = tk.BooleanVar(value=win.cfg.sound_feedback_enabled)
     FluentToggleSwitch(
         card2,

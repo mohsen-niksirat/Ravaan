@@ -15,6 +15,7 @@ from typing import Any
 
 from ravan.core.config import Snippet, config_dir
 from ravan.core.config_types import SnippetGroup
+from ravan.core.network import open_request
 from ravan.core.package import (
     PackageIntegrityError,
     export_package,
@@ -223,7 +224,7 @@ class HubManager:
 
         try:
             req = urllib.request.Request(self.index_url, headers={"User-Agent": "Ravaan-Hub/3.0"}, method="GET")
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_request(req, timeout=timeout) as resp:
                 raw_json = json.loads(resp.read().decode("utf-8"))
             raw_packs = raw_json.get("packs", raw_json) if isinstance(raw_json, dict) else raw_json
             if isinstance(raw_packs, list):
@@ -260,7 +261,7 @@ class HubManager:
         part.unlink(missing_ok=True)
         try:
             req = urllib.request.Request(pack.download_url, headers={"User-Agent": "Ravaan-Hub/3.0"}, method="GET")
-            with urllib.request.urlopen(req, timeout=timeout) as resp, part.open("wb") as out_fh:
+            with open_request(req, timeout=timeout) as resp, part.open("wb") as out_fh:
                 while chunk := resp.read(65536):
                     out_fh.write(chunk)
             if pack.sha256:
