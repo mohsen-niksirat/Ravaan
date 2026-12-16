@@ -81,11 +81,13 @@ class TrayIcon:
         on_toggle_translit: Callable[[], None] | None = None,
         is_translit_enabled: Callable[[], bool] | None = None,
         on_clean_clipboard: Callable[[], None] | None = None,
+        on_editor: Callable[[], None] | None = None,
         on_quick_tips: Callable[[], None] | None = None,
     ) -> None:
         self._on_quit = on_quit
         self._on_show_lang = on_show_lang
         self._on_settings = on_settings
+        self._on_editor = on_editor
         self._on_quick_tips = on_quick_tips
         self._on_snippets = on_snippets
         self._on_diagnostics = on_diagnostics
@@ -204,6 +206,7 @@ class TrayIcon:
             Item(t("tray.clean_clipboard", "Clean Clipboard Text (Ctrl+Shift+F12)"), self._clean_clipboard),
             Item(t("tray.record_macro", "Record Macro…"), self._record_macro),
             Item(t("tray.snippet_editor", "Snippets…"), self._snippets),
+            Item(t("tray.editor", "Offline editor"), lambda: self._on_editor and self._on_editor()),
             Item(t("tray.quick_tips", "💡 Quick Tips & Shortcuts"), self._quick_tips),
             Item(t("tray.settings", "Settings…"), self._settings),
             Item(t("tray.diagnostics", "Diagnostics…"), self._diagnostics),

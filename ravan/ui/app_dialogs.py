@@ -146,6 +146,10 @@ class AppDialogsMixin:
             elif action == "clean_clipboard":
                 if hasattr(self, "_clean_clipboard_text"):
                     self._clean_clipboard_text()
+            elif action == "editor":
+                from ravan.ui.offline_editor import open_editor
+
+                open_editor(self.overlay._root)
             elif action == "quick_tips":
                 self._show_quick_tips()
             elif action == "toast":

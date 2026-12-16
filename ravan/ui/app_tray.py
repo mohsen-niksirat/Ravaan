@@ -107,5 +107,6 @@ def create_app_tray(app: Any) -> TrayIcon:
         on_toggle_translit=_toggle_translit,
         is_translit_enabled=lambda: bool(getattr(app.cfg, "translit_enabled", False)),
         on_clean_clipboard=lambda: app._ui_queue.put(("clean_clipboard", None)),
+        on_editor=lambda: app._ui_queue.put(("editor", None)),
         on_quick_tips=lambda: app._ui_queue.put(("quick_tips", None)),
     )

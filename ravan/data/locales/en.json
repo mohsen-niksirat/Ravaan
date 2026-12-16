@@ -21,6 +21,7 @@
     "clean_clipboard": "Clean Clipboard Text (Ctrl+Shift+F12)",
     "quick_tips": "💡 Quick Tips & Shortcuts",
     "pause": "⏸ Pause Ravaan",
+    "editor": "Offline editor",
     "quit": "Quit",
     "translit": "Finglish Mode (Experimental) (Ctrl+Alt+T)",
     "status_active": "🟢 Ravaan: Active (Click to Pause)",

@@ -1,0 +1,41 @@
+"""Explicit, preview-only Persian editing operations."""
+
+from __future__ import annotations
+
+import re
+
+from .normalizer import normalize_persian
+from .thesaurus import lookup_harakat_variants, lookup_synonyms
+
+_FORMAL = {
+    "میشه": "می‌شود", "می‌شه": "می‌شود", "میخوام": "می‌خواهم", "می‌خوام": "می‌خواهم",
+    "میتونم": "می‌توانم", "می‌تونم": "می‌توانم", "میکنم": "می‌کنم",
+    "راجب": "دربارهٔ", "گزارشتون": "گزارش شما", "ممنونم": "سپاسگزارم",
+}
+_TOKEN = re.compile(r"[آ-ی‌]+")
+_REPEAT = re.compile(r"(?<![\w‌])([آ-ی‌]{2,})(?:[ \t]+\1)+(?![\w‌])")
+
+
+def edit_text(text: str, mode: str) -> str:
+    if mode == "lexicon":
+        word = text.strip()
+        return "\n".join(dict.fromkeys(lookup_synonyms(word) + lookup_harakat_variants(word)))
+    if mode == "repeat":
+        return _REPEAT.sub(r"\1", text)
+    if mode == "formal":
+        return _TOKEN.sub(lambda match: _FORMAL.get(match[0], match[0]), text)
+    if mode == "review":
+        notes = [f"تکرار واژه در جایگاه {m.start() + 1} — {m[1]}" for m in _REPEAT.finditer(text)]
+        pairs = {"(": ")", "[": "]", "{": "}", "«": "»"}
+        stack = []
+        for i, char in enumerate(text, 1):
+            if char in pairs:
+                stack.append((char, i))
+            elif char in pairs.values():
+                if stack and pairs[stack[-1][0]] == char:
+                    stack.pop()
+                else:
+                    notes.append(f"نشانهٔ بدون جفت در جایگاه {i} — {char}")
+        notes.extend(f"نشانهٔ باز در جایگاه {i} — {ch}" for ch, i in stack)
+        return "\n".join(notes)
+    return "\n".join(normalize_persian(line, fix_grammar=True) for line in text.split("\n"))

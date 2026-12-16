@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Session-only five-word context per app, Persian verb suggestions, and phrase suffix insertion. Each learned transition counts once.
+- Open Offline editor from the tray to preview grammar changes, check repetitions and brackets, look up synonyms and convert common colloquial phrases.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- پیشنهادهای وابسته به پنج واژهٔ اخیر در هر برنامه، صرف فعل‌های رایج فارسی و درج ادامهٔ عبارت بدون تکرار متن.
+- ویراستار آفلاین را از منوی کنار ساعت باز کنید. اصلاح نگارش، بررسی واژه‌های تکراری و نشانه‌های بدون جفت، مترادف‌ها و رسمی‌سازی عبارت‌های رایج با پیش‌نمایش در دسترس‌اند.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.
