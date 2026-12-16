@@ -78,6 +78,10 @@ class AppAutofixMixin:
         ):
             return False
 
+        from ravan.core.mixed_text import protected_name
+
+        if protected_name(word):
+            return False
         cands = self.translit.transliterate(word)
         if not cands:
             return False

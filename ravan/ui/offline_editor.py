@@ -11,6 +11,8 @@ from ravan.core.i18n import is_rtl, t
 from ravan.ui.theme import get_ui_font
 
 TOOLS = {
+    "layout": ("اصلاح زبان اشتباه", "Repair keyboard layout"),
+    "finglish": ("فینگلیش در متن دوزبانه", "Mixed Finglish"),
     "polish": ("ویرایش نگارشی", "Persian grammar"),
     "review": ("بررسی تکرار و نشانه‌ها", "Check repetitions and brackets"),
     "repeat": ("حذف تکرار واژه", "Remove repeated words"),
@@ -30,7 +32,7 @@ def open_editor(parent: tk.Misc) -> tk.Toplevel:
     bar.pack(fill="x")
     tools = {labels[0 if rtl else 1]: key for key, labels in TOOLS.items()}
     choice = ttk.Combobox(bar, values=list(tools), state="readonly", width=32)
-    choice.current(0)
+    choice.current(list(tools.values()).index("polish"))
     choice.pack(side="right" if rtl else "left")
     status = tk.StringVar(master=window)
     ttk.Label(body, textvariable=status).pack(side="bottom", fill="x")

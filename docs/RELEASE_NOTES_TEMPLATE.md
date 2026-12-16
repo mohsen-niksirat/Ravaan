@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Open Offline editor from the tray to preview grammar changes, check repetitions and brackets, look up synonyms and convert common colloquial phrases.
+- Preview keyboard layout repairs and mixed Finglish conversions in the offline editor. Preserve uppercase abbreviations and mixed-case names during live transliteration.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- ویراستار آفلاین را از منوی کنار ساعت باز کنید. اصلاح نگارش، بررسی واژه‌های تکراری و نشانه‌های بدون جفت، مترادف‌ها و رسمی‌سازی عبارت‌های رایج با پیش‌نمایش در دسترس‌اند.
+- اصلاح چیدمان و تبدیل فینگلیش در متن دوزبانه به ویراستار اضافه شد. هنگام تایپ فینگلیش، مخفف‌های بزرگ انگلیسی و نام‌هایی مثل VSCode حفظ می‌شوند.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

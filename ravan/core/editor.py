@@ -17,6 +17,10 @@ _REPEAT = re.compile(r"(?<![\w‌])([آ-ی‌]{2,})(?:[ \t]+\1)+(?![\w‌])")
 
 
 def edit_text(text: str, mode: str) -> str:
+    if mode in ("layout", "finglish"):
+        from .mixed_text import convert_mixed
+
+        return convert_mixed(text, finglish=mode == "finglish")
     if mode == "lexicon":
         word = text.strip()
         return "\n".join(dict.fromkeys(lookup_synonyms(word) + lookup_harakat_variants(word)))
