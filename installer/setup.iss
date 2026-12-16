@@ -4,7 +4,7 @@
 ; Prompts the user upon uninstall with an optional clean data removal choice.
 
 #ifndef MyAppVersion
-#define MyAppVersion "3.8.0"
+#define MyAppVersion "3.9.0"
 #endif
 
 #define MyAppName "Ravaan"

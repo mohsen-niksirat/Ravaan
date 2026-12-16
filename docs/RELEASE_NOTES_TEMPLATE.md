@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Press Ctrl+K in the offline editor to search the radial command menu. Tab or scroll to change pages, use 1–8 to preview, and chain actions with Use result as input.
+- Optional whisper.cpp support. Set RAVAAN_WHISPER_CLI to the absolute path of whisper-cli.exe, install a model in AI & Voice and restart. The editor accepts mono 16 kHz PCM16 WAV recordings up to ten minutes.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- در ویراستار با Ctrl+K منوی شعاعی را باز کنید. با Tab یا چرخ ماوس صفحه را عوض کنید و با کلیدهای ۱ تا ۸ فرمان را انتخاب کنید. برای اجرای چند تبدیل از «ادامه با نتیجه» استفاده کنید.
+- برای گفتار محلی، مسیر کامل whisper-cli.exe را در RAVAAN_WHISPER_CLI قرار دهید، مدل را از بخش هوش مصنوعی و صدا دریافت و روان را دوباره اجرا کنید. فایل WAV تک‌کانالهٔ ۱۶ کیلوهرتز و ۱۶ بیتی تا ده دقیقه در ویراستار پذیرفته می‌شود.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

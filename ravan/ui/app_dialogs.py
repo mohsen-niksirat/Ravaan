@@ -149,7 +149,7 @@ class AppDialogsMixin:
             elif action == "editor":
                 from ravan.ui.offline_editor import open_editor
 
-                open_editor(self.overlay._root)
+                open_editor(self.overlay._root, self.cfg)
             elif action == "quick_tips":
                 self._show_quick_tips()
             elif action == "toast":

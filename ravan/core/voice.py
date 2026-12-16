@@ -5,6 +5,8 @@ from __future__ import annotations
 import io
 import json
 import logging
+import os
+import subprocess
 import threading
 import time
 import urllib.error
@@ -151,6 +153,10 @@ class VoiceEngine:
 
     def _probe_backend(self) -> None:
         """Probe available local offline ASR engines or Cloud API fallback."""
+        cli = Path(os.environ.get("RAVAAN_WHISPER_CLI") or self.model_manager.base_dir / "whisper-cli.exe")
+        if cli.is_absolute() and cli.is_file():
+            self._backend = ("whisper.cpp", cli)
+            return
         for name in ("faster_whisper", "whisper", "vosk"):
             try:
                 mod = __import__(name)
@@ -162,8 +168,7 @@ class VoiceEngine:
         if self.mode in ("cloud", "hybrid") and self._resolve_api_key():
             self._backend = ("cloud_whisper", None)
             return
-        log.debug("No heavy local ASR library installed; using lightweight simulated/cloud fallback")
-        self._backend = ("builtin_mock", None)
+        self._backend = ("unavailable", None)
 
     @property
     def backend_name(self) -> str:
@@ -253,10 +258,30 @@ class VoiceEngine:
         lang_arg = None if self.language == "auto" else self.language
         size_hint = self.model_name.replace("whisper-", "")
 
+        if backend == "whisper.cpp":
+            if not self.model_manager.is_installed(self.model_name):
+                self._last_error = "Download the selected Whisper model in AI & Voice."
+                return ""
+            model = self.model_manager.model_path(self.model_name)
+            try:
+                proc = subprocess.run(
+                    [str(mod), "-m", str(model), "-l", lang_arg or "auto", "-nt", "-np", "-f", "-"],
+                    input=wav_bytes, capture_output=True, timeout=120, check=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                return proc.stdout.decode("utf-8-sig", errors="replace").strip()
+            except (OSError, subprocess.SubprocessError) as exc:
+                self._last_error = f"whisper.cpp failed: {exc}"
+                return ""
+
+        if backend == "unavailable":
+            self._last_error = "Set RAVAAN_WHISPER_CLI to the full path of whisper-cli.exe and restart."
+            return ""
+
         if backend == "faster_whisper" and mod is not None:
             try:
                 if self._loaded_fw_model is None or self._loaded_fw_model[0] != size_hint:
-                    fw_model = mod.WhisperModel(size_hint, device="cpu", compute_type="int8")
+                    fw_model = mod.WhisperModel(size_hint, device="cpu", compute_type="int8", local_files_only=True)
                     self._loaded_fw_model = (size_hint, fw_model)
                 _, fw_model = self._loaded_fw_model
                 segments, _ = fw_model.transcribe(io.BytesIO(wav_bytes), language=lang_arg)
@@ -271,7 +296,11 @@ class VoiceEngine:
                 import numpy as np  # type: ignore
 
                 samples = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32) / 32768.0
-                w_model = mod.load_model(size_hint)
+                checkpoint = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "whisper" / f"{size_hint}.pt"
+                if not checkpoint.is_file():
+                    self._last_error = "Local Whisper checkpoint missing."
+                    return ""
+                w_model = mod.load_model(str(checkpoint))
                 res = w_model.transcribe(samples, language=lang_arg)
                 return str(res.get("text", "")).strip()
             except Exception as exc:  # noqa: BLE001
@@ -357,3 +386,15 @@ class VoiceEngine:
             self._latest_rms = 0.0
             self._rms_history = deque([0.0] * 18, maxlen=18)
             log.info("Voice recording cancelled and buffer discarded")
+
+
+def transcribe_local_file(path: str, model: str, language: str) -> str:
+    """Read a bounded PCM recording using only the local dictation backend."""
+    with wave.open(path, "rb") as audio:
+        if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (16000, 1, 2):
+            raise ValueError("Expected 16 kHz mono PCM16")
+        if audio.getnframes() > 600 * 16000:
+            raise ValueError("Recording exceeds ten minutes")
+        data = audio.readframes(audio.getnframes())
+    engine = VoiceEngine(model_name=model, language=language, mode="offline")
+    return postprocess_dictation(engine._run_local_asr(data))

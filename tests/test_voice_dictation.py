@@ -22,7 +22,7 @@ class DummyOverlay:
 def test_voice_backend_probe():
     engine = VoiceEngine()
     # Backend should probe without crashing
-    assert engine.backend_name in ("faster_whisper", "whisper", "vosk", "builtin_mock")
+    assert engine.backend_name in ("faster_whisper", "whisper", "vosk", "whisper.cpp", "unavailable")
 
 
 def test_in_memory_buffer_zero_disk_leak():
@@ -101,3 +101,21 @@ def test_app_voice_toggle_and_paste():
                     assert mock_shortcut.called
         finally:
             app.stop()
+
+
+def test_cpp_backend_uses_local_weights_and_stdin(tmp_path, monkeypatch):
+    from ravan.core.model_manager import ModelManager
+
+    cli = tmp_path / "whisper-cli.exe"
+    cli.touch()
+    monkeypatch.setenv("RAVAAN_WHISPER_CLI", str(cli))
+    manager = ModelManager(tmp_path)
+    engine = VoiceEngine(model_manager=manager, model_name="whisper-tiny")
+    with patch("ravan.core.voice.subprocess.run") as run:
+        assert not engine._run_inference(bytes(32000))
+        run.assert_not_called()
+        manager.model_path("whisper-tiny").write_bytes(b"test")
+        run.return_value.stdout = "سلام".encode()
+        assert engine._run_inference(bytes(32000)) == "سلام"
+        assert run.call_args.args[0][-2:] == ["-f", "-"]
+        assert run.call_args.kwargs["input"].startswith(b"RIFF")

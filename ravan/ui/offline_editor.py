@@ -36,7 +36,7 @@ TOOLS = {
 }
 
 
-def open_editor(parent: tk.Misc) -> tk.Toplevel:
+def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
     window = tk.Toplevel(parent)
     window.title(t("tray.editor", "Offline editor"))
     window.geometry("720x540")
@@ -89,16 +89,24 @@ def open_editor(parent: tk.Misc) -> tk.Toplevel:
             return
         source.insert("insert", content)
 
-    def read_image():
+    def read_file(audio=False):
         from ravan.platform.ocr import extract_text_from_image
 
-        path = filedialog.askopenfilename(parent=window, filetypes=[("Images", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff")])
+        formats = [("WAV 16 kHz mono PCM", "*.wav")] if audio else [("Images", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff")]
+        path = filedialog.askopenfilename(parent=window, filetypes=formats)
         if not path:
             return
         ocr.configure(state="disabled")
-        status.set("در حال خواندن تصویر…" if rtl else "Reading image…")
+        speech.configure(state="disabled")
+        status.set("در حال پردازش…" if rtl else "Processing…")
         pool = ThreadPoolExecutor(max_workers=1)
-        task = pool.submit(extract_text_from_image, path)
+        if audio:
+            from ravan.core.voice import transcribe_local_file
+
+            task = pool.submit(transcribe_local_file, path, getattr(cfg, "voice_model_id", "whisper-base"),
+                               getattr(cfg, "voice_language", "fa"))
+        else:
+            task = pool.submit(extract_text_from_image, path)
         pool.shutdown(wait=False)
 
         def finish():
@@ -106,19 +114,26 @@ def open_editor(parent: tk.Misc) -> tk.Toplevel:
                 window.after(100, finish)
                 return
             ocr.configure(state="normal")
+            speech.configure(state="normal")
             content = task.result() if task.exception() is None else ""
             if content:
                 source.insert("insert", content)
                 status.set("")
             else:
+                if audio:
+                    status.set("مدل آفلاین و قالب WAV تک‌کاناله ۱۶ کیلوهرتز را بررسی کنید." if rtl else
+                               "Check the offline model and WAV format (16 kHz mono PCM16, up to 10 minutes).")
+                    return
                 status.set("متنی پیدا نشد. زبان OCR ویندوز را بررسی کنید." if rtl else
                            "No text found. Check Windows OCR language support.")
 
         finish()
 
     ttk.Button(inputs, text="چسباندن" if rtl else "Paste", command=paste).pack(side="left")
-    ocr = ttk.Button(inputs, text="متن از تصویر" if rtl else "Image to text", command=read_image)
+    ocr = ttk.Button(inputs, text="متن از تصویر" if rtl else "Image to text", command=read_file)
     ocr.pack(side="left", padx=6)
+    speech = ttk.Button(inputs, text="صوت WAV" if rtl else "WAV to text", command=lambda: read_file(True))
+    speech.pack(side="left", padx=4)
     def commands():
         from ravan.ui.command_picker import open_picker
 

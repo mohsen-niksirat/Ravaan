@@ -106,6 +106,12 @@ def build_voice_card(win: Any, frm: ttk.Frame, row: int, pad: dict[str, Any]) ->
     r = _build_mic_row(win, v_card, r, pad, pal, rtl, align)
     # Offline Whisper Model Manager
     r = _build_model_manager_row(win, v_card, r, pad, pal, rtl, align)
+    hint = ("برای Whisper.cpp مسیر کامل whisper-cli.exe را در RAVAAN_WHISPER_CLI تنظیم و روان را دوباره اجرا کنید."
+            if rtl else "For Whisper.cpp, set RAVAAN_WHISPER_CLI to the full path of whisper-cli.exe and restart.")
+    ttk.Label(v_card, text=hint, wraplength=480, style="CardSub.TLabel").grid(
+        row=r, column=0, columnspan=3, sticky=align, **pad
+    )
+    r += 1
 
     # Cloud Whisper Fields
     win._voice_cloud_endpoint_var = tk.StringVar(value=str(getattr(win.cfg, "voice_cloud_endpoint", "https://api.openai.com/v1")))

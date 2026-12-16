@@ -1,11 +1,11 @@
 {
-    "version": "3.8.0",
+    "version": "3.9.0",
     "description": "Intelligent Persian and bilingual typing assistant for Windows with zero telemetry.",
     "homepage": "https://github.com/mohsen-niksirat/Ravaan",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/mohsen-niksirat/Ravaan/releases/download/v3.8.0/Ravaan-Portable-3.8.0.zip",
+            "url": "https://github.com/mohsen-niksirat/Ravaan/releases/download/v3.9.0/Ravaan-Portable-3.9.0.zip",
             "hash": "0000000000000000000000000000000000000000000000000000000000000000"
         }
     },
