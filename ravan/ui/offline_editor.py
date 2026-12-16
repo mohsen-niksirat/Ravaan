@@ -119,6 +119,28 @@ def open_editor(parent: tk.Misc) -> tk.Toplevel:
     ttk.Button(inputs, text="چسباندن" if rtl else "Paste", command=paste).pack(side="left")
     ocr = ttk.Button(inputs, text="متن از تصویر" if rtl else "Image to text", command=read_image)
     ocr.pack(side="left", padx=6)
+    def commands():
+        from ravan.ui.command_picker import open_picker
+
+        def select(label):
+            choice.set(label)
+            preview()
+
+        return open_picker(window, list(tools), select, rtl)
+
+    def chain():
+        output = result.get("1.0", "end-1c")
+        if output:
+            source.edit_separator()
+            source.replace("1.0", "end-1c", output)
+            source.edit_separator()
+            result.delete("1.0", "end")
+            status.set("انتخاب مرحلهٔ بعد" if rtl else "Choose the next command")
+            commands()
+
+    ttk.Button(inputs, text="فرمان‌ها  Ctrl+K" if rtl else "Commands  Ctrl+K", command=commands).pack(side="left")
+    ttk.Button(inputs, text="ادامه با نتیجه" if rtl else "Use result as input", command=chain).pack(side="left", padx=6)
+    window.bind("<Control-k>", lambda _: commands())
     window.bind("<Control-Return>", lambda _: preview())
     source.focus_set()
     return window

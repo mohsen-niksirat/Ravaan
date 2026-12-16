@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Paste and transform tables, JSON, links and lists in the offline editor. Read images with Windows OCR in a background worker. Recognition depends on installed OCR languages.
+- Press Ctrl+K in the offline editor to search the radial command menu. Tab or scroll to change pages, use 1–8 to preview, and chain actions with Use result as input.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- تبدیل جدول، JSON، لینک، فهرست و متن کلیپ‌بورد در ویراستار. استخراج متن تصویر در پس‌زمینه با زبان‌های پشتیبانی‌شدهٔ OCR ویندوز انجام می‌شود.
+- در ویراستار با Ctrl+K منوی شعاعی را باز کنید. با Tab یا چرخ ماوس صفحه را عوض کنید و با کلیدهای ۱ تا ۸ فرمان را انتخاب کنید. برای اجرای چند تبدیل از «ادامه با نتیجه» استفاده کنید.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.
