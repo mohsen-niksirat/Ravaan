@@ -6,7 +6,7 @@
 
 ### Highlights
 
-- Enable Strict offline in General to block new built-in HTTP requests, including local Ollama, sync, updates, online predictions and downloads. Existing in-flight transfers are unaffected. The setting defaults to off.
+- Discover compatible models with your API key in AI and Voice. Changing the provider address clears the key field. Online suggestions now run in the background.
 
 ### Verification & Checksums (SHA256)
 {{CHECKSUM_TABLE}}
@@ -29,6 +29,6 @@
 
 ### تغییرات این نسخه
 
-- گزینهٔ آفلاین سخت‌گیرانه در تنظیمات عمومی، درخواست‌های HTTP جدید روان را از جمله همگام‌سازی، به‌روزرسانی، دانلود، پیش‌بینی اینترنتی و Ollama مسدود می‌کند. انتقال‌های در حال اجرا ادامه می‌یابند. این گزینه پیش‌فرض خاموش است.
+- در بخش هوش مصنوعی و صدا با کلید شخصی فهرست مدل‌های سازگار را دریافت کنید. تغییر نشانی سرویس، فیلد کلید را پاک می‌کند. پیشنهادهای آنلاین در پس‌زمینه اجرا می‌شوند.
 
 برای نصب از فایل `Ravaan-Setup-{{VERSION}}.exe` و برای اجرای قابل‌حمل از `Ravaan-Portable-{{VERSION}}.zip` استفاده کنید.

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import threading
 import tkinter as tk
+from concurrent.futures import ThreadPoolExecutor
 from tkinter import ttk
 from typing import Any
 
-from ravan.core.ai import AI_PROVIDER_PRESETS, list_ollama_models, probe_provider_connection
+from ravan.core.ai import AI_PROVIDER_PRESETS
+from ravan.core.ai_models import list_provider_models
 from ravan.core.config import HotkeySpec, hotkey_to_text
 from ravan.core.i18n import is_rtl, t
 from ravan.ui.settings_general import _bind_live_capture, _get_win_palette
@@ -112,45 +113,63 @@ def _build_ai_card(
 
     def _on_prov_changed(_e: object = None) -> None:
         new_pid = inv_disp.get(win._ai_provider_display_var.get(), "ollama")
-        old_defaults = {pr.endpoint_url for pr in AI_PROVIDER_PRESETS.values()}
-        old_models = {pr.default_model for pr in AI_PROVIDER_PRESETS.values()}
+        if new_pid == win._ai_provider_var.get():
+            return
         win._ai_provider_var.set(new_pid)
         preset = AI_PROVIDER_PRESETS[new_pid]
-        if not win._ai_endpoint_var.get().strip() or win._ai_endpoint_var.get().strip() in old_defaults:
-            win._ai_endpoint_var.set(preset.endpoint_url)
-        if not win._ai_model_var.get().strip() or win._ai_model_var.get().strip() in old_models:
-            win._ai_model_var.set(preset.default_model)
+        win._ai_endpoint_var.set(preset.endpoint_url)
+        win._ai_model_var.set(preset.default_model)
         cb_model.configure(values=[preset.default_model])
-        btn_probe.configure(state="normal" if new_pid == "ollama" else "disabled")
 
-    def _schedule_ui(fn: Any) -> None:
-        root = getattr(win, "_root", None)
-        if root is not None:
-            try:
-                if root.winfo_exists():
-                    root.after(0, fn)
-            except Exception:
-                pass
+    generation = 0
 
-    def _probe_ollama() -> None:
-        ep = win._ai_endpoint_var.get().strip() or "http://localhost:11434"
-        win._ai_test_status_var.set(t("settings.ai_probing", "در حال بررسی..." if rtl else "Probing..."))
+    def invalidate(*_args):
+        nonlocal generation
+        generation += 1
+        win._ai_test_status_var.set("")
 
-        def _worker() -> None:
-            try:
-                models = list_ollama_models(ep)
-                msg = f"{len(models)} مدل یافت شد" if rtl else f"{len(models)} models found"
-                _schedule_ui(lambda: (cb_model.configure(values=models or [AI_PROVIDER_PRESETS["ollama"].default_model]), win._ai_model_var.set(models[0]) if models and not win._ai_model_var.get().strip() else None, win._ai_test_status_var.set(msg)))
-            except Exception as exc:  # noqa: BLE001
-                err = str(exc)[:46]
-                _schedule_ui(lambda m=err: win._ai_test_status_var.set(m))
+    def endpoint_changed(*_args):
+        invalidate()
+        win._ai_api_key_var.set("")
+        cb_model.configure(values=[])
 
-        threading.Thread(target=_worker, daemon=True).start()
+    win._ai_endpoint_var.trace_add("write", endpoint_changed)
+    win._ai_api_key_var.trace_add("write", invalidate)
+
+    def discover(test_only=False):
+        nonlocal generation
+        generation += 1
+        request_id = generation
+        pid = win._ai_provider_var.get()
+        ep = win._ai_endpoint_var.get().strip()
+        key = win._ai_api_key_var.get().strip()
+        win._ai_test_status_var.set("در حال بررسی…" if rtl else "Connecting…")
+        pool = ThreadPoolExecutor(max_workers=1)
+        task = pool.submit(list_provider_models, pid, ep, key)
+        pool.shutdown(wait=False)
+
+        def finish():
+            if generation != request_id:
+                return
+            if not task.done():
+                ai_card.after(100, finish)
+                return
+            if task.exception():
+                message = ("کلید، آدرس و حالت آفلاین را بررسی کنید." if rtl else
+                           "Check key, endpoint and offline mode.")
+            else:
+                models = task.result()
+                if not test_only:
+                    cb_model.configure(values=models)
+                message = f"اتصال موفق، {len(models)} مدل" if rtl else f"Connected · {len(models)} models"
+            win._ai_test_status_var.set(message)
+
+        finish()
 
     btn_probe = FluentPillButton(
         ai_card, text=t("settings.ai_probe_btn", "مدل‌های Ollama" if rtl else "Probe Models"),
         icon="search", variant="secondary", palette=pal, rtl=rtl, parent_bg=pal.bg_surface,
-        height=28, width=140, state="normal" if cur_pid == "ollama" else "disabled", command=_probe_ollama,
+        height=28, width=140, command=discover,
     )
     btn_probe.grid(row=r, column=2, sticky=align, **pad)
     cb_prov.bind("<<ComboboxSelected>>", _on_prov_changed)
@@ -162,23 +181,10 @@ def _build_ai_card(
         width=28, palette=pal, rtl=False, leading_icon="key", clearable=True, password=True,
     ).grid(row=r, column=1, sticky="ew", **pad)
 
-    def _test_conn() -> None:
-        pid = win._ai_provider_var.get().strip().lower()
-        ep = win._ai_endpoint_var.get().strip()
-        key = win._ai_api_key_var.get().strip()
-        win._ai_test_status_var.set(t("settings.ai_testing", "در حال تست اتصال..." if rtl else "Testing connection..."))
-
-        def _worker() -> None:
-            ok, detail = probe_provider_connection(pid, ep, api_key=key)
-            prefix = "✓ " if ok else "✕ "
-            _schedule_ui(lambda: win._ai_test_status_var.set(f"{prefix}{detail}"))
-
-        threading.Thread(target=_worker, daemon=True).start()
-
     FluentPillButton(
         ai_card, text=t("settings.ai_test_btn", "تست اتصال" if rtl else "Test Connection"),
         icon="bolt", variant="primary", palette=pal, rtl=rtl, parent_bg=pal.bg_surface,
-        height=28, width=140, command=_test_conn,
+        height=28, width=140, command=lambda: discover(True),
     ).grid(row=r, column=2, sticky=align, **pad)
     r += 1
 

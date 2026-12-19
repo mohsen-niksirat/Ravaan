@@ -278,18 +278,32 @@ class AppPollingMixin:
             if hasattr(self, "_effective_prediction_enabled")
             else bool(getattr(self.cfg, "prediction_enabled", True))
         )
+        from ravan.ui.online_requests import request_key
+
+        online = getattr(self, "_online_requests", None)
+        if online is not None and online.future is not None and online.future.done():
+            if pred_enabled and online.ready(request_key(self)):
+                self._pending_predict = True
+            else:
+                online.cancel()
         if not self._pending_predict or not pred_enabled:
             return
         if getattr(self, "power_mode_active", False):
+            if online is not None:
+                online.cancel()
             self._pending_predict = False
             return
         from ravan.platform.focus import is_numeric_focused, is_password_focused
         from ravan.platform.lang import is_ime_composing
 
         if is_password_focused() or is_numeric_focused() or is_ime_composing():
+            if online is not None:
+                online.cancel()
             self._pending_predict = False
             return
         if self._is_excluded():
+            if online is not None:
+                online.cancel()
             return
         elapsed_ms = (time.monotonic() - self._last_key_time) * 1000
         if elapsed_ms < self.cfg.prediction_debounce_ms:
@@ -338,12 +352,13 @@ class AppPollingMixin:
                 cands = self.predictor.predict(
                     "", context_word, self.cfg.prediction_max_candidates, app_name=self._current_exe
                 )
-                if getattr(self.cfg, "ai_inline_completion_enabled", False):
+                if online is not None and getattr(self.cfg, "ai_inline_completion_enabled", False):
                     from ravan.core.online_predictor import ai_continuation_candidates
 
                     if getattr(self, "ai_engine", None) is None and hasattr(self, "_init_ai"):
                         self._init_ai()
-                    ai_cands = ai_continuation_candidates(context_word, getattr(self, "ai_engine", None))
+                    engine = getattr(self, "ai_engine", None)
+                    ai_cands = online.request(request_key(self), lambda: ai_continuation_candidates(context_word, engine))
                     for ac in ai_cands:
                         if all(c.text != ac.text for c in cands):
                             cands.insert(0, ac)
@@ -379,10 +394,10 @@ class AppPollingMixin:
         cands = self.predictor.predict(
             prefix, context_word, self.cfg.prediction_max_candidates, app_name=self._current_exe
         )
-        if getattr(self.cfg, "google_input_enabled", False) and prefix.isascii() and len(prefix) >= 2:
+        if online is not None and getattr(self.cfg, "google_input_enabled", False) and prefix.isascii() and len(prefix) >= 2:
             from ravan.core.online_predictor import google_input_candidates
 
-            g_cands = google_input_candidates(prefix, limit=3, timeout=0.6)
+            g_cands = online.request(request_key(self), lambda: google_input_candidates(prefix, limit=3, timeout=0.6))
             for gc in g_cands:
                 if all(c.text != gc.text for c in cands):
                     cands.append(gc)

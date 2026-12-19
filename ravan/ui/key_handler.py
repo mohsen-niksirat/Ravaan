@@ -72,6 +72,8 @@ class KeyHandlerMixin:
             self._handle_key(event)
 
     def _handle_key(self: Any, event: HookEvent) -> None:
+        if getattr(self, "_online_requests", None) is not None:
+            self._online_requests.cancel()
         # Ignore input inside excluded applications completely
         if hasattr(self, "_is_excluded") and self._is_excluded():
             if self.overlay.visible:

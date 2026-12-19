@@ -256,7 +256,7 @@
     "ai_provider_lbl": "سرویس‌دهنده:",
     "ai_endpoint_lbl": "آدرس سرور (Endpoint):",
     "ai_model_lbl": "مدل زبانی:",
-    "ai_probe_btn": "مدل‌های Ollama",
+    "ai_probe_btn": "دریافت مدل‌ها",
     "ai_probing": "در حال بررسی...",
     "ai_key_lbl": "کلید API (امن DPAPI):",
     "ai_test_btn": "تست اتصال",

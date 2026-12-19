@@ -84,6 +84,9 @@ class RavanApp(
         self._active_layout_tag: Any = None
         self._last_key_time = self._suppress_until = self._last_convert_at = 0.0
         self._popup_shown_at = self._last_focus_poll = self._last_lang_poll = self._last_clip_poll = 0.0
+        from ravan.ui.online_requests import OnlineRequests
+
+        self._online_requests = OnlineRequests()
         self._pending_predict = self._running = False
         self._current_exe: Any = None
         self._current_hwnd: int = 0
@@ -207,6 +210,7 @@ class RavanApp(
                     aux.destroy()
                 except Exception:  # noqa: BLE001
                     pass
+        self._online_requests.close()
         self.hook.stop()
         self.tray.stop()
         try:
@@ -236,6 +240,11 @@ class RavanApp(
             session_suppressed = set(getattr(old_predictor, "session_suppressed", set()))
             selection_counts = dict(getattr(old_predictor, "_selection_counts", {}))
 
+        from ravan.core.online_predictor import clear_online_caches
+
+        if hasattr(self, "_online_requests"):
+            self._online_requests.cancel()
+        clear_online_caches()
         self.cfg = cfg
         set_offline(cfg.strict_offline)
         self.predictor = DictPredictor.from_config(cfg)
