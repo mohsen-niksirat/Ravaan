@@ -1,5 +1,24 @@
 # Roadmap
 
+## Completed (v4.x Series — Current: v4.1.0)
+
+- **v4.1.0 — AI Model Discovery & Background Online Suggestions**
+  - Automatic AI model discovery (`ravan/core/ai_models.py`) and background online suggestion execution (`ravan/ui/online_requests.py`).
+- **v4.0.0 — Centralized Networking & Strict Offline Mode**
+  - Centralized network layer (`ravan/core/network.py`) covering AI, Hub, model downloads, online predictor, sync, updater, voice, and WebDAV, plus a strict offline mode toggle.
+
+## Completed (v3.1.0 – v3.9.0)
+
+- **v3.9.0** — Connected local `whisper.cpp` weights to dictation and WAV transcription.
+- **v3.8.0** — Searchable radial commands and chained editor actions.
+- **v3.7.0** — Clipboard transformations and background Windows OCR.
+- **v3.6.0** — Mixed-language name protection and paragraph conversion previews.
+- **v3.5.0** — Local Persian editing and review from the system tray.
+- **v3.4.0** — Per-app session context and Persian verb completions.
+- **v3.3.0** — Reused context scores and rotated cached completions.
+- **v3.2.0 – v3.2.3** — Settings redesign, `Lagoon` & `Folio` prediction styles, on-demand settings loading, and RTL/LTR prediction anchoring fixes.
+- **v3.1.0** — Advanced offline suite (unit converter, emoji search, thesaurus, advanced paste, WinRT OCR), Google Input Tools hybrid predictor, and direct AI magic hotkey.
+
 ## Completed (v3.0.0 Major Release)
 
 - **Phase 1: Fluent 2 UI Widget Kit & Modular Settings Architecture**

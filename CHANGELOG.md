@@ -7,6 +7,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-19
+
+### Added
+- **AI Model Discovery & Background Online Suggestions (`ravan/core/ai_models.py`, `ravan/ui/online_requests.py`, `ravan/ui/app_polling.py`, `ravan/ui/settings_ai_voice.py`)**:
+  - Added automatic AI model discovery and integrated it into the `AI & Voice` settings panel.
+  - Moved online suggestions to background execution (`online_requests.py`) to keep typing responsive.
+
+## [4.0.0] - 2026-12-16
+
+### Added
+- **Centralized Networking & Strict Offline Mode (`ravan/core/network.py`, `ravan/core/voice_file.py`, `ravan/ui/settings_general.py`)**:
+  - Routed AI, Hub, model downloads, online predictor, sync, updater, voice, and WebDAV requests through a centralized network layer.
+  - Added a strict offline mode toggle in Settings (with save/reset support) and CLI enforcement.
+
+## [3.9.0] - 2026-12-16
+
+### Added
+- **Local `whisper.cpp` Dictation & WAV Transcription (`ravan/core/voice.py`, `ravan/ui/offline_editor.py`, `ravan/ui/settings_voice_panel.py`)**:
+  - Connected local `whisper.cpp` weights to voice dictation and offline WAV file transcription.
+
+## [3.8.0] - 2026-12-16
+
+### Added
+- **Searchable Radial Commands & Chained Editor Actions**:
+  - Added searchable radial command palette and support for chained editor actions.
+
+## [3.7.0] - 2026-12-16
+
+### Added
+- **Clipboard Transformations & Background Windows OCR**:
+  - Added clipboard transformation workflows and background Windows OCR processing.
+
+## [3.6.0] - 2026-12-16
+
+### Added
+- **Mixed-Language Name Protection & Paragraph Conversion Preview**:
+  - Protected mixed-language names during conversion and added previews for paragraph conversions.
+
+## [3.5.0] - 2026-12-16
+
+### Added
+- **Local Persian Editing & Review from Tray (`ravan/core/editor.py`, `ravan/ui/offline_editor.py`)**:
+  - Added local offline Persian editing and review accessible directly from the system tray.
+
+## [3.4.0] - 2026-12-16
+
+### Added
+- **Per-App Session Context & Persian Verb Completions (`ravan/core/learning.py`, `ravan/core/predictor.py`)**:
+  - Added per-app session context tracking and Persian verb completions.
+
+## [3.3.0] - 2026-12-16
+
+### Changed
+- **Performance (`ravan/core/dict.py`, `ravan/core/learning.py`, `ravan/core/predictor.py`)**:
+  - Reused context scores and rotated cached completions to reduce prediction overhead.
+
+## [3.2.3] - 2026-12-16
+
+### Fixed
+- **Prediction Anchoring (`ravan/ui/overlay.py`)**:
+  - Anchored Persian predictions on the right and English predictions on the left.
+
+## [3.2.2] - 2026-12-16
+
+### Fixed
+- **Settings Tests**:
+  - Updated settings tests to open AI and Voice through the sidebar before verifying save and reset.
+
+## [3.2.1] - 2026-12-16
+
+### Fixed
+- **UI Stability**:
+  - Kept predictions anchored and loaded settings sections on demand.
+
+## [3.2.0] - 2026-12-16
+
+### Added
+- **Settings Redesign & New Prediction Styles**:
+  - Redesigned Settings, isolated live prediction samples from settings preview, and added `Lagoon` and `Folio` prediction styles.
+
 ## [3.1.0] - 2026-11-23
 
 ### Added
