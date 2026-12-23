@@ -87,10 +87,21 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
 
     def copy():
         output = result.get("1.0", "end-1c")
-        if output:
+        if not output:
+            return
+        import sys
+
+        if sys.platform != "win32":
+            from ravan.platform.clipboard_posix import copy_clipboard_safe
+
+            res = copy_clipboard_safe(output)
+            if not res.ok:
+                status.set(res.error)
+                return
+        else:
             window.clipboard_clear()
             window.clipboard_append(output)
-            status.set("کپی شد" if rtl else "Copied")
+        status.set("کپی شد" if rtl else "Copied")
 
     ttk.Button(bar, text="پیش‌نمایش" if rtl else "Preview", command=preview).pack(side="left", padx=6)
     ttk.Button(bar, text="کپی نتیجه" if rtl else "Copy result", command=copy).pack(side="left")
@@ -98,11 +109,22 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
     inputs.pack(before=bar, fill="x", pady=(0, 8))
 
     def paste():
-        try:
-            content = window.clipboard_get()
-        except tk.TclError:
-            status.set("متنی در کلیپ‌بورد نیست" if rtl else "No clipboard text")
-            return
+        import sys
+
+        if sys.platform != "win32":
+            from ravan.platform.clipboard_posix import paste_clipboard_safe
+
+            res = paste_clipboard_safe()
+            if not res.ok:
+                status.set(res.error)
+                return
+            content = res.text
+        else:
+            try:
+                content = window.clipboard_get()
+            except tk.TclError:
+                status.set("متنی در کلیپ‌بورد نیست" if rtl else "No clipboard text")
+                return
         source.insert("insert", content)
 
     def read_file(audio=False):
