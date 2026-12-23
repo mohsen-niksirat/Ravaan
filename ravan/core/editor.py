@@ -3,9 +3,28 @@
 from __future__ import annotations
 
 import re
+from typing import Literal
 
 from .normalizer import normalize_persian
 from .thesaurus import lookup_harakat_variants, lookup_synonyms
+
+OutputKind = Literal["transform", "report", "lexicon"]
+
+TOOL_OUTPUT_KINDS: dict[str, OutputKind] = {
+    "review": "report",
+    "grammar_review": "report",
+    "lexicon": "lexicon",
+}
+
+
+def edit_output_kind(mode: str) -> OutputKind:
+    """Return the output kind for an editor tool mode."""
+    return TOOL_OUTPUT_KINDS.get(mode, "transform")
+
+
+def can_chain_output(mode: str) -> bool:
+    """Return True only when a tool produces transformed text safe to replace source."""
+    return edit_output_kind(mode) == "transform"
 
 _FORMAL = {
     "میشه": "می‌شود", "می‌شه": "می‌شود", "میخوام": "می‌خواهم", "می‌خوام": "می‌خواهم",
