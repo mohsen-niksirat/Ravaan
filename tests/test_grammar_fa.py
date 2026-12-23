@@ -46,7 +46,11 @@ def test_editor_integration():
 
 
 def test_exact_spans_multiple_occurrences_and_style_filter():
-    from ravan.core.grammar_fa import GrammarSuggestion, apply_selected_suggestions, resolve_overlaps
+    from ravan.core.grammar_fa import (
+        GrammarSuggestion,
+        apply_selected_suggestions,
+        resolve_overlaps,
+    )
 
     text = "در رابطه با الف و در رابطه با ب"
     hints = check_persian_grammar(text)
