@@ -1,0 +1,32 @@
+"""Unit tests for the Persian grammar and preposition helper."""
+
+from __future__ import annotations
+
+from ravan.core.grammar_fa import apply_grammar_suggestions, check_persian_grammar
+
+
+def test_empty_input():
+    assert check_persian_grammar("") == []
+    assert check_persian_grammar("   ") == []
+    assert apply_grammar_suggestions("") == ""
+
+
+def test_preposition_and_formal_detection():
+    text = "در رابطه با پروژه لطفا بهم خبر بده و نسبت به ارسال فایل اقدام کن."
+    hints = check_persian_grammar(text)
+    spans = {h.span for h in hints}
+    assert "در رابطه با" in spans
+    assert "لطفا بهم" in spans
+    assert "نسبت به ارسال" in spans
+
+    updated = apply_grammar_suggestions(text)
+    assert "دربارهٔ" in updated
+    assert "لطفاً به من" in updated
+    assert "برای ارسال" in updated
+    assert "در رابطه با" not in updated
+
+
+def test_clean_text_has_no_false_positives():
+    text = "سلام، گزارش نهایی پروژه آماده است و دربارهٔ زمان جلسه هماهنگ می‌کنیم."
+    assert check_persian_grammar(text) == []
+    assert apply_grammar_suggestions(text) == text
