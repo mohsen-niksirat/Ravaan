@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-23
+
+### Added
+- **Cross-Platform Foundation (`ravan/platform/posix.py`, `ravan/platform/__init__.py`, `tests/test_platform_posix.py`)**:
+  - Added POSIX fallback adapter matching the Windows `ravan.platform` public surface for macOS (`darwin`) and Linux.
+  - Added `build-posix` matrix job (`ubuntu-latest`, `macos-latest`) in `.github/workflows/release.yml` to test parity and attach `Ravaan-<os>-<ver>.tar.gz` artifacts to GitHub Releases.
+
 ## [4.1.0] - 2026-12-19
 
 ### Added

@@ -1,7 +1,9 @@
 # Roadmap
 
-## Completed (v4.x Series — Current: v4.1.0)
+## Completed (v4.x Series — Current: v4.2.0)
 
+- **v4.2.0 — Cross-Platform Foundation & Multi-Platform Release CI**
+  - Added POSIX (macOS/Linux) fallback adapter (`ravan/platform/posix.py`) matching Windows exports, parity tests, and `build-posix` release jobs in `.github/workflows/release.yml`.
 - **v4.1.0 — AI Model Discovery & Background Online Suggestions**
   - Automatic AI model discovery (`ravan/core/ai_models.py`) and background online suggestion execution (`ravan/ui/online_requests.py`).
 - **v4.0.0 — Centralized Networking & Strict Offline Mode**
