@@ -19,6 +19,8 @@ class GrammarSuggestion:
     reason_fa: str
     reason_en: str
     category: str = "preposition"
+    start: int = 0
+    end: int = 0
 
 
 _RULES: tuple[tuple[re.Pattern[str], str, str, str, str], ...] = (
@@ -165,12 +167,30 @@ _RULES: tuple[tuple[re.Pattern[str], str, str, str, str], ...] = (
 )
 
 
-def check_persian_grammar(text: str) -> list[GrammarSuggestion]:
-    """Return conservative Persian preposition and formal-phrasing suggestions."""
+def resolve_overlaps(suggestions: list[GrammarSuggestion]) -> list[GrammarSuggestion]:
+    """Return non-overlapping suggestions sorted by start offset (longest span wins ties)."""
+    ordered = sorted(suggestions, key=lambda s: (s.start, -(s.end - s.start)))
+    resolved: list[GrammarSuggestion] = []
+    last_end = -1
+    for item in ordered:
+        if item.start >= last_end:
+            resolved.append(item)
+            last_end = item.end
+    return resolved
+
+
+def check_persian_grammar(
+    text: str,
+    *,
+    include_style: bool = True,
+) -> list[GrammarSuggestion]:
+    """Return conservative, non-overlapping Persian grammar suggestions with exact spans."""
     if not text or not text.strip():
         return []
     suggestions: list[GrammarSuggestion] = []
     for pattern, replacement, reason_fa, reason_en, category in _RULES:
+        if not include_style and category in ("style", "formal"):
+            continue
         for match in pattern.finditer(text):
             suggestions.append(
                 GrammarSuggestion(
@@ -179,19 +199,29 @@ def check_persian_grammar(text: str) -> list[GrammarSuggestion]:
                     reason_fa=reason_fa,
                     reason_en=reason_en,
                     category=category,
+                    start=match.start(),
+                    end=match.end(),
                 )
             )
-    return suggestions
+    return resolve_overlaps(suggestions)
 
 
-def apply_grammar_suggestions(text: str) -> str:
-    """Apply all rule-based Persian grammar/preposition replacements to `text`."""
-    if not text:
+def apply_selected_suggestions(text: str, suggestions: list[GrammarSuggestion]) -> str:
+    """Apply only the provided non-overlapping suggestions using exact `(start, end)` spans."""
+    if not text or not suggestions:
         return text
     out = text
-    for pattern, replacement, _rfa, _ren, _cat in _RULES:
-        out = pattern.sub(replacement, out)
+    for item in sorted(resolve_overlaps(suggestions), key=lambda s: s.start, reverse=True):
+        if 0 <= item.start <= item.end <= len(out) and out[item.start : item.end] == item.span:
+            out = out[: item.start] + item.replacement + out[item.end :]
     return out
+
+
+def apply_grammar_suggestions(text: str, *, include_style: bool = True) -> str:
+    """Apply all non-overlapping rule-based Persian grammar/preposition replacements."""
+    if not text:
+        return text
+    return apply_selected_suggestions(text, check_persian_grammar(text, include_style=include_style))
 
 
 def format_grammar_review(text: str, *, persian: bool = True) -> str:

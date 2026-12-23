@@ -28,6 +28,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Check for newer versions on GitHub and exit",
     )
     parser.add_argument(
+        "--editor",
+        action="store_true",
+        help="Open the standalone offline editor without starting global hooks",
+    )
+    parser.add_argument(
         "url",
         nargs="?",
         default=None,
@@ -65,6 +70,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Download: {res['release_url']}")
             else:
                 print(f"Ravaan is up to date (version {res['current_version']}).")
+        return 0
+
+    if args.editor:
+        import tkinter as tk
+
+        from ravan.ui.offline_editor import open_editor
+
+        root = tk.Tk()
+        root.withdraw()
+        cfg = load_config()
+        win = open_editor(root, cfg)
+        win.protocol("WM_DELETE_WINDOW", root.destroy)
+        root.mainloop()
         return 0
 
     if sys.platform != "win32":
