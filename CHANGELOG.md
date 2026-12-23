@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-24
+
+### Added
+- **Emerald-Slate Fluent Studio Settings & Chrome (`ravan/ui/settings.py`, `ravan/ui/settings_chrome.py`, `ravan/ui/theme_palettes.py`)**:
+  - Redesigned `SettingsWindow` with grouped sidebar navigation (`Preferences`, `Workflow`, `More`), active-section mint indicator bar, `Ctrl+F` search pill, flat dark scrollbar, and pinned keycap shortcut footer (`Ctrl+Enter`, `Esc`, `Ctrl+Tab`).
+  - Upgraded `FluentToggleSwitch` (`ravan/ui/widgets/controls.py`) with explicit `On`/`Off` text labels alongside thumb position and color, and aligned form controls across sections.
+- **Responsive 2-Column Prediction Live Preview & `Neon HUD` (`ravan/ui/settings_prediction.py`, `ravan/ui/settings_preview.py`, `ravan/ui/prediction_sample.py`, `ravan/ui/theme_prediction_styles.py`)**:
+  - Added responsive 2-column split placing `Prediction appearance` beside `Live preview` on wide viewports and stacking automatically on narrow viewports.
+  - Mounted actual `CandidateRow` and `HintBar` popup widgets inside `Live preview` with instant updates on style, layout, font size, opacity, candidate count, and confirm-key changes.
+  - Refined `Neon HUD` (`neon`) plum-violet palette and keycap badges while keeping all 12 styles and `"macos"` default untouched.
+- **Structured Popup Keycap `HintBar` & Visual README Demos (`ravan/ui/overlay.py`, `ravan/ui/overlay_widgets.py`, `docs/assets/demos/*.gif`)**:
+  - Added structured bottom key-hint bar (`1–5 Quick select`, `Tab`/`Enter Confirm`, `Esc Close`) and bordered left keycap badges on vertical candidate rows.
+  - Added polished animated GIF demos to `README.md`, `README.fa.md`, and `docs/DEMO.md`.
+
+### Fixed
+- **Non-Blocking Settings & Modal Z-Order (`ravan/ui/settings.py`, `ravan/ui/wizard.py`, `ravan/ui/hub_preview_modal.py`, `ravan/ui/package_dialog.py`, `ravan/ui/package_export_dialog.py`, `ravan/ui/macro_dialog.py`, `ravan/ui/update_dialog.py`)**:
+  - Replaced permanent `-topmost` locks on regular settings and dialog windows with a one-shot `_bring_to_front()` raise so other Windows applications freely come above Settings when clicked.
+
 ## [4.3.0] - 2026-12-23
 
 ### Added

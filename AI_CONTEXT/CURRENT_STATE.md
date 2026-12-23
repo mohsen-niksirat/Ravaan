@@ -1,13 +1,15 @@
 # وضعیت جاری — Ravaan
 
-*(به‌روزرسانی نهایی: نسخه v4.2.0 — 2026-12-23)*
+*(به‌روزرسانی نهایی: نسخه v4.4.0 — 2026-12-24)*
 
 ## Git
 - شاخه: `main`
 - مخزن: https://github.com/mohsen-niksirat/Ravaan
-- آخرین ریلیز تگ‌شده: `v4.2.0` (شامل بیلدهای Windows، Linux و macOS در GitHub Actions)
+- آخرین ریلیز تگ‌شده: `v4.4.0` (شامل بیلدهای Windows، Linux و macOS در GitHub Actions)
 
-## خلاصه تغییرات نسخه‌های 3.1.0 تا 4.2.0
+## خلاصه تغییرات نسخه‌های 3.1.0 تا 4.4.0
+- **v4.4.0:** بازطراحی استودیویی پنجرهٔ تنظیمات (`settings_chrome.py`) با دسته‌بندی منوی کناری، سوییچ‌های صریح `On/Off`، پیش‌نمایش زندهٔ دوستونه با استفاده از ویجت‌های واقعی `CandidateRow` و `HintBar`، طرح جدید `Neon HUD`، رفع قفل `-topmost` پنجرهٔ تنظیمات (`_bring_to_front`) و افزودن گیف‌های دمو به `README.md` و `README.fa.md`.
+- **v4.3.0:** قرارداد سخت‌گیرانهٔ آفلاین با قطع استریم در لحظه (`_GuardedResponse`)، پرچم `--editor` برای ویرایشگر مستقل آفلاین، تفکیک نوع خروجی ویرایشگر، بررسی دستور زبان فارسی (`grammar_fa.py`)، بسته‌های واژگان دامنه (`domains.py`)، پس‌پردازش صوت (`voice_post.py`) و نشانگر چندگانه (`multicaret.py`).
 - **v4.2.0:** افزودن آداپتور پایه کراس‌پلتفرم `ravan/platform/posix.py` برای macOS و Linux، تست‌های parity (`tests/test_platform_posix.py`) و جاب ماتریسی `build-posix` در `.github/workflows/release.yml` با آپلود آرتیفکت‌های `Ravaan-<os>-<ver>.tar.gz`.
 - **v4.1.0:** کشف خودکار مدل‌های هوش مصنوعی (`ravan/core/ai_models.py`) و اجرای پیشنهادهای آنلاین در پس‌زمینه (`ravan/ui/online_requests.py`).
 - **v4.0.0:** متمرکزسازی درخواست‌های شبکه (`ravan/core/network.py`) و افزودن حالت Strict Offline در تنظیمات و CLI.

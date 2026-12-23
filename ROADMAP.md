@@ -1,7 +1,9 @@
 # Roadmap
 
-## Completed (v4.x Series — Current: v4.3.0)
+## Completed (v4.x Series — Current: v4.4.0)
 
+- **v4.4.0 — Emerald-Slate Fluent Studio UI Redesign, Live Preview & Z-Order Fix**
+  - Grouped sidebar (`Preferences`, `Workflow`, `More`), explicit `On`/`Off` toggle switches, responsive 2-column `Prediction` live preview rendering actual `CandidateRow` + `HintBar` widgets, refined `Neon HUD` style, non-blocking Settings window Z-order (`_bring_to_front`), and polished GitHub README demo GIFs.
 - **v4.3.0 — Offline Suite, Contract Hardening & Standalone Editor**
   - Strict-offline mid-request stream abort, `--editor` standalone mode, editor output kinds guarding source text, Persian grammar exact spans & overlap resolution, offline domain dictionaries, voice post-processing & local WAV diagnostics, multi-caret tabstop parser, aligned `hub/index.json`, hardened POSIX clipboard, and `Ravaan-CLI-Dev-*` packaging clarity.
 - **v4.2.0 — Cross-Platform Foundation & Multi-Platform Release CI**
