@@ -24,8 +24,8 @@
 - 📦 **Snippets 3.0 & Ravaan Hub:** Text, dynamic placeholders (`{{shamsi}}`), interactive forms, regex triggers, clipboard images, per-app groups, and an in-app searchable `.ravaanpack` Hub browser with SHA-256 integrity checks.
 - 🖥️ **Fluent 2 Bilingual Studio UI:** Crisp 2x DPI-supersampled custom switches, vector icons, and mirrored RTL/LTR Dark & Light themes with bundled `Vazirmatn` + `Segoe UI`.
 - 🧮 **Inline Math Calculator:** Evaluate expressions directly in any text box by typing `125*8=` $\to$ `1000`.
-- 🛡️ **Zero Telemetry & Local-Only Privacy:** Ephemeral RAM buffers (max 32 characters), no keystroke logging to disk, and no background outbound network connections.
-- 📦 **Modern Windows Packaging:** Available via **Winget**, **Scoop**, **Chocolatey**, Inno Setup per-user installer, or standalone Portable ZIP.
+- 🛡️ **Zero Telemetry & Strict Offline Mode:** Ephemeral RAM buffers (max 32 characters), centralized network layer with a strict offline toggle, and no keystroke logging to disk.
+- 📦 **Cross-Platform Release Packaging:** Windows builds via **Winget**, **Scoop**, **Chocolatey**, Inno Setup per-user installer, or standalone Portable ZIP; plus **Linux** & **macOS** portable `.tar.gz` packages built in CI (with POSIX fallback adapter).
 
 [Explore Interactive Visual Demos](docs/DEMO.md) • [Security & Privacy FAQ](docs/SECURITY_FAQ.md) • [SmartScreen Guide](docs/SMARTSCREEN.md) • [Contributing](CONTRIBUTING.md)
 
