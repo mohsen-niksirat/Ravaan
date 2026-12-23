@@ -185,24 +185,32 @@ class FluentCard(tk.LabelFrame):
         extracted_icon, clean_title = _strip_leading_emoji(title)
         eff_icon = icon or extracted_icon
 
-        hdr_frame = tk.Frame(parent, bg=pal.bg_surface, padx=6, pady=2)
+        hdr_frame = tk.Frame(parent, bg=pal.bg_surface, padx=8, pady=4)
         side = "right" if rtl else "left"
 
         if eff_icon:
             dpi = get_dpi_scale(parent)
-            photo = get_icon(eff_icon, size=14, color=pal.accent, dpi=dpi, master=parent)
+            photo = get_icon(eff_icon, size=13, color=pal.accent, dpi=dpi, master=parent)
             self._hdr_icon_photo = photo
             if photo is not None:
-                tk.Label(hdr_frame, image=photo, bg=pal.bg_surface, bd=0).pack(
-                    side=side, padx=(4, 0) if rtl else (0, 6)
+                chip = tk.Frame(
+                    hdr_frame,
+                    bg=pal.badge_bg,
+                    padx=4,
+                    pady=4,
+                    bd=0,
+                    highlightthickness=1,
+                    highlightbackground=pal.border_subtle,
                 )
+                chip.pack(side=side, padx=(6, 0) if rtl else (0, 8))
+                tk.Label(chip, image=photo, bg=pal.badge_bg, bd=0).pack()
 
         if clean_title:
             tk.Label(
                 hdr_frame,
                 text=clean_title,
                 bg=pal.bg_surface,
-                fg=pal.accent,
+                fg=pal.fg,
                 font=get_ui_font(size=10, bold=True, rtl=rtl),
             ).pack(side=side)
 

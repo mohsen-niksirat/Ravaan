@@ -11,6 +11,7 @@ from typing import Any
 
 from ravan.core.config import Theme
 from ravan.core.events import Candidate
+from ravan.ui.overlay_widgets import HintBar
 from ravan.ui.theme import (
     apply_popup_window_attributes,
     confidence_bar,
@@ -77,22 +78,23 @@ class CandidateRow(tk.Frame):
                 row_bg = getattr(self.master, "_row_bg", p.bg)
                 row_fg = p.accent or p.highlight_fg
             elif tokens.name == "neon":
-                row_bg = "#2A0820" if not is_custom else p.highlight
-                row_fg = "#080811" if _is_light(row_bg) else "#00FF66"
+                row_bg = "#3B2452" if not is_custom else p.highlight
+                row_fg = "#080811" if _is_light(row_bg) else (p.highlight_fg if is_custom else "#FFFFFF")
                 row_hl_thick = 1
-                row_hl_col = "#FF007F" if not is_custom else (tokens.border_color or p.border)
+                row_hl_col = "#7A4BA3" if not is_custom else (tokens.border_color or p.border)
             elif is_custom:
                 row_bg = p.highlight
                 row_fg = "#080811" if _is_light(row_bg) else (p.highlight_fg or "#FFFFFF")
-                if tokens.name in ("modern", "glass"):
-                    row_hl_thick = 1
-                    row_hl_col = tokens.border_color or p.border
+                row_hl_thick = 1
+                row_hl_col = tokens.border_color or p.border
             elif tokens.name == "classic":
                 row_bg = "#0A246A"
                 row_fg = "#FFFFFF"
             elif tokens.name == "fluent":
                 row_bg = "#2D323A"
                 row_fg = "#FFFFFF"
+                row_hl_thick = 1
+                row_hl_col = "#4CC2FF"
             elif tokens.name == "modern":
                 row_bg = "#8A2BE2"
                 row_fg = "#FFFFFF"
@@ -106,19 +108,25 @@ class CandidateRow(tk.Frame):
             elif tokens.name == "material":
                 row_bg = "#4A4458"
                 row_fg = "#FFFFFF"
+                row_hl_thick = 1
+                row_hl_col = "#7A708E"
             elif tokens.name in ("macos", "ios"):
                 row_bg = "#007AFF"
                 row_fg = "#FFFFFF"
+                row_hl_thick = 1
+                row_hl_col = "#4DA3FF"
             else:
                 row_bg = p.highlight
                 row_fg = "#080811" if _is_light(row_bg) else (p.highlight_fg or "#FFFFFF")
+                row_hl_thick = 1
+                row_hl_col = tokens.border_color or p.border
         elif getattr(candidate, "kind", None) and candidate.kind.name == "SENTENCE":
             row_bg = getattr(self.master, "_row_bg", p.bg)
             row_fg = p.subtext
         else:
             row_bg = getattr(self.master, "_row_bg", p.bg)
             if tokens.name == "neon":
-                row_fg = "#00FF66"
+                row_fg = "#080811" if _is_light(row_bg) else (p.fg if is_custom else "#F4EEF8")
             elif is_custom:
                 row_fg = "#080811" if _is_light(row_bg) else p.fg
             elif tokens.name == "classic":
@@ -139,61 +147,54 @@ class CandidateRow(tk.Frame):
         has_accent_bar = (
             selected
             and bool(tokens.accent_bar_color)
-            and tokens.selected_row_style in ("leading_bar", "neon")
+            and tokens.selected_row_style == "leading_bar"
         )
         bar_color = tokens.accent_bar_color if has_accent_bar else row_bg
         self._accent_bar.config(bg=bar_color, width=3 if has_accent_bar else 0)
 
-        # 2. Badge setup
+        # 2. Badge setup (small clean keycap box on the left in vertical layout)
         badge_style = tokens.badge_style
-        badge_bg = row_bg
-        if badge_style == "circle":
-            circles = ("❶", "❷", "❸", "❹", "❺", "❻", "❼", "❽", "❾")
-            badge_txt = circles[index] if index < len(circles) else str(index + 1)
-        elif badge_style in ("cyan", "keycap"):
-            badge_txt = f"[{index + 1}]"
-        elif badge_style == "none":
-            badge_txt = ""
-        else:
-            badge_txt = str(index + 1)
-
-        if tokens.name == "neon":
-            badge_fg = "#080811" if (selected and _is_light(row_bg)) else "#FF007F"
+        badge_txt = "" if badge_style == "none" else str(index + 1)
+        badge_border = tokens.border_color or p.border
+        if tokens.name == "neon" and not is_custom:
+            badge_bg = "#E3A3F7" if selected else "#281B35"
+            badge_fg = "#200D2E" if selected else "#C8B8D8"
+            badge_border = "#E3A3F7" if selected else "#4A3460"
         elif is_custom:
-            badge_fg = (
-                "#080811"
-                if _is_light(row_bg)
-                else (p.highlight_fg if selected else (p.accent or p.subtext))
-            )
+            badge_bg = row_bg if _is_light(row_bg) else p.card_bg
+            badge_fg = "#080811" if _is_light(row_bg) else (p.highlight_fg if selected else (p.accent or p.subtext))
+            badge_border = p.border
         elif tokens.name == "classic":
-            badge_fg = "#FFFFFF" if selected else "#000000"
-        elif tokens.name == "fluent":
-            badge_fg = "#4CC2FF" if selected else "#60CDFF"
-        elif tokens.name == "modern":
-            badge_fg = "#E9D5FF" if selected else "#C77DFF"
-        elif tokens.name == "glass":
-            badge_fg = "#A0D0FF" if selected else "#8FA6BC"
-        elif tokens.name == "material":
-            badge_fg = "#007AFF" if selected else "#D0BCFF"
-        elif tokens.name in ("macos", "ios"):
-            badge_fg = "#FFFFFF" if selected else "#98989D"
-        elif tokens.name == "minimal":
-            badge_fg = "#FFFFFF" if selected else "#A0A0B0"
-            badge_bg = "#303038" if selected else "#1A1A20"
+            badge_bg = "#FFFFFF" if selected else "#ECE9D8"
+            badge_fg = "#0A246A" if selected else "#000000"
+            badge_border = "#808080"
+        elif _is_light(p.bg):
+            badge_bg = "#FFFFFF" if selected else p.card_bg
+            badge_fg = "#0F172A" if selected else p.subtext
+            badge_border = p.border
         else:
-            badge_fg = (
-                "#080811" if _is_light(row_bg) else (p.highlight_fg if selected else p.subtext)
+            badge_bg = "#FFFFFF" if (selected and tokens.name in ("macos", "ios")) else (
+                p.accent if (selected and tokens.name in ("lagoon", "folio")) else "#262B34"
             )
-        f_badge = get_ui_font(size=max(8, f_sz - 2), bold=selected)
+            badge_fg = (
+                "#081018"
+                if _is_light(badge_bg)
+                else ("#FFFFFF" if selected else "#B8C0CC")
+            )
+            badge_border = "#5A6578" if selected else "#3A424E"
+
+        f_badge = get_ui_font(size=max(8, f_sz - 3), bold=True)
         self._badge.config(
             text=badge_txt,
-            bg=badge_bg,
+            bg=badge_bg if badge_txt else row_bg,
             fg=badge_fg,
             font=f_badge,
-            padx=3 if badge_style == "keycap" else 0,
-            pady=1 if badge_style == "keycap" else 0,
-            relief="ridge" if badge_style == "keycap" else "flat",
-            bd=1 if badge_style == "keycap" else 0,
+            padx=5 if badge_txt else 0,
+            pady=1 if badge_txt else 0,
+            relief="flat",
+            bd=0,
+            highlightthickness=1 if badge_txt else 0,
+            highlightbackground=badge_border,
         )
 
         # 3. Candidate text
@@ -223,9 +224,11 @@ class CandidateRow(tk.Frame):
         f_tag = get_ui_font(size=max(8, f_sz - 3), rtl=True)
         self._tag.config(text=tag_txt, bg=row_bg, fg=tag_fg, font=f_tag)
 
-        # 5. Meter setup
+        # 5. Meter setup (clean HUD omits inline block glyph on neon)
         always = bool(getattr(tokens, "confidence_meter_always", False))
-        if always or candidate.score > 0:
+        if tokens.name == "neon":
+            meter_txt = ""
+        elif always or candidate.score > 0:
             meter_txt = f" {confidence_bar(candidate.score)}"
         else:
             meter_txt = ""
@@ -578,17 +581,7 @@ class OverlayWindow:
             self._bind_drag(self._grip)
             self._bind_drag(self._frame)
 
-            f_hint = get_ui_font(size=max(8, f_sz - 3))
-            self._hint = tk.Label(
-                self._frame,
-                text=_HINT_TEXT,
-                bg=hint_bg,
-                fg=hint_fg,
-                font=f_hint,
-                justify="left",
-                padx=10,
-                pady=tokens.row_padding_y,
-            )
+            self._hint = HintBar(self._frame, bg=hint_bg, fg=hint_fg)
             self._bind_drag(self._hint)
 
             f_lang = get_ui_font(size=f_sz + 1, bold=True, rtl=True)
@@ -1205,47 +1198,26 @@ class OverlayWindow:
                 if is_custom
                 else ("#D4D0C8" if ui_style == "classic" else getattr(self, "_row_bg", p.bg))
             )
-            hint_fg = (
-                p.subtext
-                if is_custom
-                else (
-                    "#444444"
-                    if ui_style == "classic"
-                    else (
-                        "#FF007F"
-                        if ui_style == "neon"
-                        else (
-                            "#60CDFF"
-                            if ui_style == "fluent"
-                            else (
-                                "#A894C4"
-                                if ui_style == "modern"
-                                else (
-                                    "#8AB4D8"
-                                    if ui_style == "glass"
-                                    else p.subtext
-                                )
-                            )
-                        )
-                    )
+            hint_fg = "#444444" if (not is_custom and ui_style == "classic") else p.subtext
+            kc_bg = "#ECE9D8" if ui_style == "classic" else ("#281B35" if ui_style == "neon" else p.card_bg)
+            kc_bd = "#808080" if ui_style == "classic" else ("#4A3460" if ui_style == "neon" else p.border)
+            kc_fg = "#000000" if ui_style == "classic" else p.fg
+            sep_c = tokens.separator_color or tokens.border_color or p.border
+            qp_on = bool(getattr(self.cfg, "quickpick_digits", True)) if self.cfg else True
+            enter_on = bool(getattr(self.cfg, "suggestion_accept_enter", False)) if self.cfg else True
+            max_q = min(5, max(1, len(self._candidates)))
+            if isinstance(self._hint, HintBar):
+                self._hint.update_hints(
+                    bg=hint_bg,
+                    fg=hint_fg,
+                    keycap_bg=kc_bg,
+                    keycap_border=kc_bd,
+                    keycap_fg=kc_fg,
+                    sep_color=sep_c,
+                    max_quick=max_q,
+                    quickpick_enabled=qp_on,
+                    accept_enter=enter_on,
                 )
-            )
-            hint_txt = (
-                "[ESC: CLOSE  |  ENTER: ACCEPT  |  1-5: QUICK PICK]"
-                if ui_style == "neon"
-                else (
-                    "بستن: Esc  ·  تأیید: Enter  ·  انتخاب: ۱-۵ سریع"
-                    if is_rtl
-                    else "Esc: Close  ·  Enter: Accept  ·  1-5: Quick Pick"
-                )
-            )
-            self._hint.config(
-                text=hint_txt,
-                bg=hint_bg,
-                fg=hint_fg,
-                font=get_ui_font(size=max(8, f_sz - 4), rtl=is_rtl),
-                pady=2,
-            )
             self._hint.pack(side="bottom", fill="x")
 
         while len(self._rows) < len(self._candidates):

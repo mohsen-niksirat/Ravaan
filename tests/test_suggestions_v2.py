@@ -306,10 +306,10 @@ def test_new_prediction_styles_resolve_different_palettes():
         assert radii["minimal"] == 4.0
         assert radii["fluent"] == 8.0
 
-        # Neon confidence meter always visible
+        # Neon confidence meter always visible & plum-violet border
         neon_tok = next(t for t in tokens_list if t.name == "neon")
         assert neon_tok.confidence_meter_always is True
-        assert neon_tok.border_color in ("#00E5FF", "#FF007F")
+        assert neon_tok.border_color in ("#00E5FF", "#FF007F", "#5D3A7E")
 
         # Material pill badge style
         mat_tok = next(t for t in tokens_list if t.name == "material")

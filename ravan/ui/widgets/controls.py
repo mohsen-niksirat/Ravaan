@@ -42,7 +42,7 @@ def render_toggle_switch_image(
 
 
 class FluentToggleSwitch(tk.Frame):
-    """Fluent 2 pill toggle switch bound two-way to a `tk.BooleanVar`."""
+    """Fluent 2 pill toggle switch bound two-way to a `tk.BooleanVar` with explicit On/Off label."""
 
     def __init__(
         self, parent: tk.Misc, text: str = "", variable: tk.BooleanVar | None = None,
@@ -57,20 +57,40 @@ class FluentToggleSwitch(tk.Frame):
         self._hovered = False
         self._photo: ImageTk.PhotoImage | None = None
 
-        row_frm = tk.Frame(self, bg=bg_col)
-        row_frm.pack(fill="x", expand=True)
-        lead_side = "right" if rtl else "left"
+        lead_side, trail_side = ("right", "left") if rtl else ("left", "right")
         anchor, justify = ("e", "right") if rtl else ("w", "left")
 
-        self._sw_canvas = tk.Canvas(row_frm, width=40, height=22, bg=bg_col, bd=0, highlightthickness=0, cursor="hand2")
-        self._sw_canvas.pack(side=lead_side, padx=(8, 0) if rtl else (0, 10), pady=2)
-        self._lbl = tk.Label(row_frm, text=text, bg=bg_col, fg=pal.fg, font=get_ui_font(size=9, bold=False, rtl=rtl), anchor=anchor, justify=justify, cursor="hand2")
-        self._lbl.pack(side=lead_side, fill="x", expand=True)
-
+        text_col = tk.Frame(self, bg=bg_col)
+        text_col.pack(side=lead_side, fill="x", expand=True)
+        self._lbl = tk.Label(
+            text_col, text=text, bg=bg_col, fg=pal.fg,
+            font=get_ui_font(size=9, bold=False, rtl=rtl), anchor=anchor, justify=justify, cursor="hand2",
+        )
+        self._lbl.pack(fill="x", anchor=anchor)
+        self._sub_lbl: tk.Label | None = None
         if subtitle:
-            tk.Label(self, text=subtitle, bg=bg_col, fg=pal.subtext, font=get_ui_font(size=8, rtl=rtl), anchor=anchor, justify=justify).pack(fill="x", anchor=anchor, padx=(0, 48) if rtl else (50, 0), pady=(0, 2))
+            clean_sub = subtitle.lstrip("↳ ").strip()
+            self._sub_lbl = tk.Label(
+                text_col, text=clean_sub, bg=bg_col, fg=pal.subtext,
+                font=get_ui_font(size=8, rtl=rtl), anchor=anchor, justify=justify, cursor="hand2",
+            )
+            self._sub_lbl.pack(fill="x", anchor=anchor, pady=(2, 0))
 
-        for w in (self._sw_canvas, self._lbl):
+        ctrl_box = tk.Frame(self, bg=bg_col)
+        ctrl_box.pack(side=trail_side, padx=(0, 4) if rtl else (12, 0))
+        self._sw_canvas = tk.Canvas(ctrl_box, width=40, height=22, bg=bg_col, bd=0, highlightthickness=0, cursor="hand2")
+        self._state_lbl = tk.Label(
+            ctrl_box, text="", bg=bg_col, fg=pal.subtext,
+            font=get_ui_font(size=8, bold=True, rtl=rtl), width=4 if rtl else 3,
+            anchor="w" if rtl else "e", cursor="hand2",
+        )
+        self._sw_canvas.pack(side=trail_side, pady=2)
+        self._state_lbl.pack(side=trail_side, padx=(6, 0) if rtl else (0, 6))
+
+        click_targets: list[tk.Widget] = [self, text_col, ctrl_box, self._sw_canvas, self._lbl, self._state_lbl]
+        if self._sub_lbl is not None:
+            click_targets.append(self._sub_lbl)
+        for w in click_targets:
             w.bind("<Button-1>", self._on_click)
             w.bind("<Enter>", lambda _e: self._set_hover(True))
             w.bind("<Leave>", lambda _e: self._set_hover(False))
@@ -90,11 +110,19 @@ class FluentToggleSwitch(tk.Frame):
     def _redraw(self) -> None:
         if not self._sw_canvas.winfo_exists():
             return
+        is_on = bool(self.variable.get())
+        is_dark = self.palette.name in ("dark", "high_contrast")
+        off_track = "#253039" if is_dark else "#DCE4E8"
+        off_border = "#4A5966" if is_dark else "#9AAAB6"
+        thumb_on = "#000000" if self.palette.name == "high_contrast" else "#FFFFFF"
+        thumb_off = "#C2CDD6" if is_dark else "#5B6B77"
+        state_txt = ("روشن" if is_on else "خاموش") if self.rtl else ("On" if is_on else "Off")
+        self._state_lbl.configure(text=state_txt, fg=self.palette.fg if is_on else self.palette.subtext)
         pil_img = render_toggle_switch_image(
-            is_on=bool(self.variable.get()), hovered=self._hovered, width=40, height=22,
-            accent_hex=self.palette.highlight, off_bg_hex=self.palette.bg_interactive,
-            border_hex=self.palette.subtext, thumb_on_hex=self.palette.highlight_fg,
-            thumb_off_hex=self.palette.subtext, parent_bg_hex=self._bg_col, rtl=self.rtl,
+            is_on=is_on, hovered=self._hovered, width=40, height=22,
+            accent_hex=self.palette.highlight, off_bg_hex=off_track,
+            border_hex=off_border, thumb_on_hex=thumb_on,
+            thumb_off_hex=thumb_off, parent_bg_hex=self._bg_col, rtl=self.rtl,
         )
         try:
             self._photo = ImageTk.PhotoImage(pil_img, master=self._sw_canvas)
@@ -197,6 +225,12 @@ class FluentPillButton(tk.Canvas):
         if self._variant == "primary":
             fill = p.accent_hover if (self._hovered or self._pressed) else p.highlight
             return fill, p.highlight_fg, (p.border_focus if self._focused else fill)
+        if self._variant == "active_chip":
+            is_dark = p.name in ("dark", "high_contrast")
+            fill = ("#21443B" if self._hovered else "#1B3730") if is_dark else ("#CEEFE2" if self._hovered else "#DCF5EC")
+            fg = "#ECFDF5" if is_dark else "#0B5E44"
+            border = "#5DC79D" if is_dark else "#128260"
+            return fill, fg, border
         if self._variant == "danger":
             return (p.danger if self._hovered else p.button_bg), ("#ffffff" if self._hovered else p.danger), p.danger
         if self._variant == "ghost":
@@ -218,7 +252,7 @@ class FluentPillButton(tk.Canvas):
             pass
 
         cx, cy = w // 2, h // 2
-        font_spec = get_ui_font(size=9, bold=self._variant == "primary", rtl=self.rtl)
+        font_spec = get_ui_font(size=9, bold=self._variant in ("primary", "active_chip"), rtl=self.rtl)
         if self._icon_name:
             self._icon_photo = get_icon(self._icon_name, size=14, color=fg_hex, dpi=get_dpi_scale(self), master=self)
             if self._icon_photo is not None and self._text:

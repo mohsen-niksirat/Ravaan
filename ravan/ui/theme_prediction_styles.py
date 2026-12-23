@@ -120,13 +120,13 @@ def get_minimal_palette(mode: str = "auto") -> Palette:
 
 
 def get_neon_palette(mode: str = "auto") -> Palette:
-    """Dark cyberpunk / gaming palette."""
+    """Refined plum-violet Neon HUD palette."""
     return Palette(
-        name="neon", bg="#080B12", fg="#00FF66", subtext="#548A6A", card_bg="#121826",
-        accent="#FF007F", border="#FF007F", highlight="#2A0820", highlight_fg="#FFFFFF",
-        alpha=0.98, corner_radius=6.0, accent_hover="#FF3399", card_border="#FF007F",
-        input_bg="#0E131E", button_bg="#180B1E", button_hover="#261030", badge_bg="#26081E",
-        badge_fg="#FF007F", glow="#FF007F",
+        name="neon", bg="#1C1324", fg="#F4EEF8", subtext="#A794B8", card_bg="#251A30",
+        accent="#E3A3F7", border="#5D3A7E", highlight="#3B2452", highlight_fg="#FFFFFF",
+        alpha=0.98, corner_radius=12.0, accent_hover="#EEBFFA", card_border="#5D3A7E",
+        input_bg="#160E1D", button_bg="#291C36", button_hover="#372548", badge_bg="#2B1D38",
+        badge_fg="#E3A3F7", glow="#9D5CE5",
     )
 
 
@@ -192,12 +192,12 @@ def _raw_prediction_style(name: str = "macos", mode: str = "auto") -> Prediction
                           accent=accent, border=edge, highlight=highlight, highlight_fg="#FFFFFF",
                           button_hover=edge, badge_fg=accent, badge_bg=bg)
         return PredictionStyleTokens(
-            name=raw_name, palette=pal, corner_radius=16 if lagoon else 3,
-            row_padding_y=6 if lagoon else 3, row_padding_x=12 if lagoon else 8,
+            name=raw_name, palette=pal, corner_radius=16 if lagoon else 6,
+            row_padding_y=6 if lagoon else 4, row_padding_x=12 if lagoon else 10,
             badge_style="circle" if lagoon else "keycap", show_grip=False,
-            show_hint_bar=False, show_separators=not lagoon, separator_color=pal.border,
+            show_hint_bar=True, show_separators=not lagoon, separator_color=pal.border,
             selected_row_style="leading_bar" if lagoon else "fill",
-            accent_bar_color=pal.accent, border_color=pal.border, alpha=1.0,
+            accent_bar_color=pal.accent, border_color=pal.border, alpha=0.97,
         )
     if raw_name == "fluent":
         pal = get_fluent_palette(mode)
@@ -235,10 +235,10 @@ def _raw_prediction_style(name: str = "macos", mode: str = "auto") -> Prediction
     if raw_name == "neon":
         pal = get_neon_palette(mode)
         return PredictionStyleTokens(
-            name="neon", palette=pal, corner_radius=6.0, row_padding_y=4, row_padding_x=10,
-            show_separators=True, separator_color="#200B1A", badge_style="cyan",
-            selected_row_style="neon", accent_bar_color="#FF007F", confidence_meter_always=True,
-            border_width=1, border_color="#FF007F", alpha=pal.alpha,
+            name="neon", palette=pal, corner_radius=12.0, row_padding_y=6, row_padding_x=10,
+            show_separators=False, separator_color="#2E1E3E", badge_style="keycap",
+            selected_row_style="neon", accent_bar_color="#E3A3F7", confidence_meter_always=True,
+            show_grip=False, show_hint_bar=True, border_width=1, border_color="#5D3A7E", alpha=pal.alpha,
         )
     if raw_name == "modern":
         pal = get_modern_palette(mode)

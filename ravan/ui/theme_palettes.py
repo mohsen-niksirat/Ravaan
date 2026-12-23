@@ -257,6 +257,66 @@ def get_active_palette(mode: str = "auto") -> Palette:
         return Palette.dark()
 
 
+def get_settings_palette(mode: str = "auto") -> Palette:
+    """Return the Emerald-Slate Studio palette for SettingsWindow (respecting light/high_contrast)."""
+    base = get_active_palette(mode)
+    if base.name == "high_contrast":
+        return base
+    if base.name == "light":
+        return Palette(
+            name="light",
+            bg="#F3F6F7",
+            fg="#121A1E",
+            subtext="#556570",
+            card_bg="#FFFFFF",
+            accent="#0D7A5A",
+            border="#D5E0E5",
+            highlight="#128260",
+            highlight_fg="#FFFFFF",
+            alpha=0.98,
+            corner_radius=10.0,
+            accent_hover="#0E6B4F",
+            card_border="#DAE3E8",
+            input_bg="#F7F9FA",
+            button_bg="#EBF0F2",
+            button_hover="#DFE7EB",
+            success="#15803D",
+            warning="#D97706",
+            danger="#DC2626",
+            badge_bg="#E0F5EC",
+            badge_fg="#0D7A5A",
+            glow="#128260",
+            elevated_bg="#FFFFFF",
+            border_focus_color="#128260",
+        )
+    return Palette(
+        name="dark",
+        bg="#141A1F",
+        fg="#ECF2F6",
+        subtext="#8B9AA6",
+        card_bg="#1A2228",
+        accent="#86E3BD",
+        border="#27323C",
+        highlight="#8CE6C0",
+        highlight_fg="#0A241B",
+        alpha=0.98,
+        corner_radius=10.0,
+        accent_hover="#A6F0D0",
+        card_border="#26313B",
+        input_bg="#12181D",
+        button_bg="#1F2931",
+        button_hover="#293641",
+        success="#7EE2B8",
+        warning="#F6C863",
+        danger="#F28B82",
+        badge_bg="#1A352E",
+        badge_fg="#86E3BD",
+        glow="#86E3BD",
+        elevated_bg="#1E2830",
+        border_focus_color="#6ED6AC",
+    )
+
+
 def get_macos_palette(mode: str = "auto") -> Palette:
     """macOS-style material palette (vibrant accent, hairline border, soft neutrals)."""
     base = get_active_palette(mode)

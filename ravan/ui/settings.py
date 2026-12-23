@@ -1,4 +1,4 @@
-"""Settings window (Tkinter) — Fluent 2 workspace with vector sidebar, search, and live preview."""
+"""Settings window (Tkinter) — Fluent 2 workspace with grouped sidebar, search, and live preview."""
 
 from __future__ import annotations
 
@@ -11,17 +11,16 @@ from typing import Any
 from ravan.core.config import Config, Snippet
 from ravan.core.i18n import is_rtl, t
 from ravan.ui.settings_builder import _ScrollableTab
+from ravan.ui.settings_chrome import build_footer_bar, build_sidebar_and_header
 from ravan.ui.settings_preview import SettingsPreviewMixin
 from ravan.ui.theme import (
     apply_theme_to_ttk,
     apply_window_decorations,
     create_managed_toplevel,
     destroy_managed_toplevel,
-    get_active_palette,
     get_dpi_scale,
-    get_ui_font,
+    get_settings_palette,
 )
-from ravan.ui.widgets import FluentEntry, FluentPillButton, get_icon
 
 log = logging.getLogger(__name__)
 
@@ -45,7 +44,7 @@ class SettingsWindow(SettingsPreviewMixin):
         self._snip_text: tk.Text | None = None
         self._detected_app_var: tk.StringVar | None = None
         self._add_detected_btn: Any = None
-        self._nav_icon_photos: list[Any] = []
+        self._nav_buttons: list[Any] = []
 
     @property
     def open(self) -> bool:
@@ -81,9 +80,9 @@ class SettingsWindow(SettingsPreviewMixin):
         self._root.withdraw()
         self._root.attributes("-topmost", True)
         self._root.resizable(True, True)
-        self._root.minsize(780, 540)
+        self._root.minsize(720, 480)
         self._root.protocol("WM_DELETE_WINDOW", self._save_then_close)
-        palette = get_active_palette(getattr(self.cfg, "theme_mode", "auto"))
+        palette = get_settings_palette(getattr(self.cfg, "theme_mode", "auto"))
         apply_window_decorations(self._root, palette)
         apply_theme_to_ttk(self._root, palette)
         self._render_ui()
@@ -96,89 +95,31 @@ class SettingsWindow(SettingsPreviewMixin):
         if self._root is None:
             return
         rtl = is_rtl()
-        self._root.title(t("settings.title", "Ravaan — Settings"))
+        self._root.title(t("settings.title", "Ravaan Settings"))
         for ch in self._root.winfo_children():
             ch.destroy()
 
-        palette = get_active_palette(getattr(self.cfg, "theme_mode", "auto"))
+        palette = get_settings_palette(getattr(self.cfg, "theme_mode", "auto"))
+        apply_theme_to_ttk(self._root, palette)
         dpi = get_dpi_scale(self._root)
-        pad = {"padx": 10, "pady": 4}
-        frm = ttk.Frame(self._root, padding=0)
+        pad = {"padx": 10, "pady": 5}
+        frm = tk.Frame(self._root, bg=palette.bg_base)
         frm.pack(fill="both", expand=True)
 
-        # ── Bottom Action Bar ──
-        footer_bar = tk.Frame(frm, bg=palette.bg_surface, highlightthickness=1, highlightbackground=palette.border_subtle, padx=18, pady=10)
-        footer_bar.pack(side="bottom", fill="x")
-        btn_side, hint_side = ("left", "right") if rtl else ("right", "left")
-        shortcut_hint = "Ctrl+Enter: ذخیره  ·  Esc: بستن  ·  Ctrl+Tab: جابه‌جایی تب" if rtl else "Ctrl+Enter: Save  ·  Esc: Close  ·  Ctrl+Tab: Switch Section"
-        tk.Label(footer_bar, text=shortcut_hint, bg=palette.bg_surface, fg=palette.subtext, font=get_ui_font(size=8, rtl=rtl)).pack(side=hint_side, padx=4)
+        build_footer_bar(self, frm, palette, rtl)
 
-        self._saved_label = tk.Label(footer_bar, text="", bg=palette.bg_surface, fg=palette.success, font=get_ui_font(size=9, bold=True, rtl=rtl))
-        self._saved_label.pack(side=btn_side, padx=10)
-        FluentPillButton(footer_bar, text=t("settings.btn_close", "Close"), variant="secondary", palette=palette, rtl=rtl, command=self._close).pack(side=btn_side, padx=4)
-        FluentPillButton(footer_bar, text=t("settings.btn_save", "Save Settings"), icon="check", variant="primary", palette=palette, rtl=rtl, command=self._save).pack(side=btn_side, padx=4)
-
-        high_contrast = palette.name == "high_contrast"
-        rail = palette.bg_surface if high_contrast else "#102C35"
-        ink = palette.fg if high_contrast else "#E4F1F1"
-        muted = palette.subtext if high_contrast else "#A7C7CA"
-        selected_bg = palette.highlight if high_contrast else "#9BE8D3"
-        selected_fg = palette.highlight_fg if high_contrast else "#073831"
-        hover = palette.button_hover if high_contrast else "#204650"
-        side, anchor = ("right", "e") if rtl else ("left", "w")
-        sidebar = tk.Frame(frm, bg=rail, width=212, padx=10, pady=12)
-        sidebar.pack(side=side, fill="y")
-        sidebar.pack_propagate(False)
-        brand = tk.Frame(sidebar, bg=rail)
-        brand.pack(fill="x", padx=10, pady=(0, 14))
-        self._brand_icon = get_icon("feather", size=24, color=muted, dpi=dpi, master=self._root)
-        tk.Label(brand, text=" روان " if rtl else " Ravaan", image=self._brand_icon,
-                 compound=side, bg=rail, fg=ink, font=get_ui_font(size=16, bold=True, rtl=rtl)).pack(side=side)
-
-        from ravan import __version__
-
-        tk.Label(brand, text=f"v{__version__}", fg=muted, bg=rail,
-                 font=get_ui_font(size=8)).pack(side="left" if rtl else "right")
-        content_host = ttk.Frame(frm, padding=(14, 10))
-        content_host.pack(fill="both", expand=True)
-        header = tk.Frame(content_host, bg=palette.bg_surface, padx=14, pady=10)
-        header.pack(fill="x", pady=(0, 10))
-        heading = tk.Label(header, bg=palette.bg_surface, fg=palette.fg,
-                           font=get_ui_font(size=15, bold=True, rtl=rtl))
-        heading.pack(side=side)
-        self._search_var = tk.StringVar(value="")
-        self._search_entry = FluentEntry(
-            header, textvariable=self._search_var,
-            placeholder="جستجوی تنظیمات  Ctrl+F" if rtl else "Search settings  Ctrl+F",
-            width=24, palette=palette, rtl=rtl, leading_icon="search", clearable=True,
-        )
-        self._search_entry.pack(side="left" if rtl else "right")
-        self._root.bind("<Control-f>", lambda _: self._search_entry.entry.focus_set())
-        try:
-            nb = ttk.Notebook(content_host, style="Hidden.TNotebook")
-        except tk.TclError:
-            nb = ttk.Notebook(content_host)
-        nb.pack(fill="both", expand=True)
-        self._nb = nb
-
-        tabs_list = [_ScrollableTab(nb, palette, rtl=rtl, padding=10) for _ in range(10)]
-        t_gen, t_af, t_pred, t_hk, t_excl, t_prof, t_snip, t_sync, t_ai, t_about = tabs_list
-
-        nav_items = [
-            (t_gen.outer, "settings", t("settings.tab_general", "General"), ["lang", "startup", "sound", "calc", "theme", "orthography", "toolbar", "undo", "زبان", "شروع", "صدا", "ویراستار", "نوار"]),
-            (t_af.outer, "bolt", t("settings.tab_autofix", "Auto-Fix"), ["autofix", "layout", "undo", "switch", "اصلاح", "چیدمان"]),
-            (t_pred.outer, "sparkle", t("settings.tab_prediction", "Prediction"), ["predict", "autocorrect", "zwnj", "words", "style", "learn", "corpus", "blacklist", "پیش‌بینی", "نیم‌فاصله", "استایل", "یادگیری"]),
-            (t_hk.outer, "keyboard", t("settings.tab_hotkeys", "Hotkeys"), ["f12", "hotkey", "convert", "clip", "case", "کلید", "میانبر"]),
-            (t_excl.outer, "shield", t("settings.tab_exclusions", "Exclusions"), ["exclude", "blacklist", "app", "مستثنی"]),
-            (t_prof.outer, "sliders", t("settings.tab_profiles", "App Profiles"), ["profile", "code", "chat", "formal", "app", "layout", "پروفایل", "برنامه"]),
-            (t_snip.outer, "code", t("settings.tab_snippets_hub", "اسنیپت و مخزن Hub" if rtl else "Snippets & Hub"), ["snippet", "trigger", "hub", "pack", "ravaanpack", "متن", "قطعه", "بسته", "مخزن"]),
-            (t_sync.outer, "cloud", t("settings.tab_sync", "Cloud Sync"), ["sync", "gist", "webdav", "همگام", "ابری"]),
-            (t_ai.outer, "mic", t("settings.tab_ai_voice", "هوش مصنوعی و صدا" if rtl else "AI & Voice"), ["ai", "ollama", "openai", "gemini", "groq", "voice", "whisper", "mic", "dictation", "هوش", "صوت", "میکروفن", "مدل"]),
-            (t_about.outer, "info", t("settings.tab_about", "About"), ["about", "version", "درباره"]),
+        dummy_nb_items: list[tuple[Any, str, str, list[str]]] = [
+            (None, "settings", t("settings.tab_general", "General"), ["lang", "startup", "sound", "calc", "theme", "orthography", "toolbar", "undo", "offline", "زبان", "شروع", "صدا", "آفلاین"]),
+            (None, "bolt", t("settings.tab_autofix", "Auto-Fix"), ["autofix", "layout", "undo", "switch", "اصلاح", "چیدمان"]),
+            (None, "sparkle", t("settings.tab_prediction", "Prediction"), ["predict", "autocorrect", "zwnj", "words", "style", "learn", "neon", "پیش‌بینی", "نیم‌فاصله", "استایل", "یادگیری"]),
+            (None, "keyboard", t("settings.tab_hotkeys", "Hotkeys"), ["f12", "hotkey", "convert", "clip", "case", "کلید", "میانبر"]),
+            (None, "shield", t("settings.tab_exclusions", "Excluded Apps"), ["exclude", "blacklist", "app", "مستثنی"]),
+            (None, "sliders", t("settings.tab_profiles", "App Profiles"), ["profile", "code", "chat", "formal", "app", "layout", "پروفایل", "برنامه"]),
+            (None, "code", t("settings.tab_snippets_hub", "اسنیپت و مخزن Hub" if rtl else "Snippets & Hub"), ["snippet", "trigger", "hub", "pack", "ravaanpack", "متن", "قطعه", "بسته", "مخزن"]),
+            (None, "cloud", t("settings.tab_sync", "Cloud Sync"), ["sync", "gist", "webdav", "همگام", "ابری"]),
+            (None, "mic", t("settings.tab_ai_voice", "هوش مصنوعی و صدا" if rtl else "AI & Voice"), ["ai", "ollama", "openai", "gemini", "groq", "voice", "whisper", "mic", "dictation", "هوش", "صوت", "میکروفن", "مدل"]),
+            (None, "info", t("settings.tab_about", "About"), ["about", "version", "درباره"]),
         ]
-
-        self._nav_buttons: list[tk.Button] = []
-        self._nav_icon_photos = []
 
         def _select_nav(idx: int) -> None:
             tabs = nb.tabs()
@@ -189,40 +130,25 @@ class SettingsWindow(SettingsPreviewMixin):
                     pass
             _update_nav_highlight(idx)
 
-        def _update_nav_highlight(active_idx: int) -> None:
-            heading.configure(text=nav_items[active_idx][2])
-            for i, btn in enumerate(self._nav_buttons):
-                is_act = i == active_idx
-                ic = get_icon(nav_items[i][1], size=15, color=selected_fg if is_act else muted, dpi=dpi, master=self._root)
-                btn.config(
-                    image=ic if ic else "", bg=selected_bg if is_act else rail,
-                    fg=selected_fg if is_act else ink,
-                    activebackground=selected_bg if is_act else hover,
-                    activeforeground=selected_fg if is_act else ink,
-                    font=get_ui_font(size=9, bold=is_act, rtl=rtl),
-                )
+        content_host, _h, _sh, _update_nav_highlight = build_sidebar_and_header(
+            self, frm, palette, dpi, rtl, dummy_nb_items, _select_nav
+        )
 
-        for idx, (tab_outer, icon_name, title, _kws) in enumerate(nav_items):
+        try:
+            nb = ttk.Notebook(content_host, style="Hidden.TNotebook")
+        except tk.TclError:
+            nb = ttk.Notebook(content_host)
+        nb.pack(fill="both", expand=True)
+        self._nb = nb
+
+        tabs_list = [_ScrollableTab(nb, palette, rtl=rtl, padding=4) for _ in range(10)]
+        nav_items = [
+            (tabs_list[i].outer, icon_name, title, kws)
+            for i, (_none, icon_name, title, kws) in enumerate(dummy_nb_items)
+        ]
+        for tab_outer, _ic, title, _kws in nav_items:
             nb.add(tab_outer, text=title)
-            ic_init = get_icon(icon_name, size=15, color=muted, dpi=dpi, master=self._root)
-            self._nav_icon_photos.append(ic_init)
-            nav_btn = tk.Button(
-                sidebar, text=f"  {title}  ", image=ic_init if ic_init else None,
-                compound="right" if rtl else "left", bd=0, relief="flat", padx=12, pady=6,
-                anchor="e" if rtl else "w", justify="right" if rtl else "left", cursor="hand2",
-                command=lambda i=idx: _select_nav(i),
-            )
-            nav_btn.pack(fill="x", pady=(9 if idx in (3, 6, 9) else 2, 1))
-            self._nav_buttons.append(nav_btn)
 
-        def _fit_sidebar(event: tk.Event) -> None:
-            compact = event.height < 540 * dpi
-            for i, button in enumerate(self._nav_buttons):
-                button.configure(pady=2 if compact else 6)
-                gap = 9 if i in (3, 6, 9) and not compact else 2
-                button.pack_configure(pady=(gap, 1))
-
-        sidebar.bind("<Configure>", _fit_sidebar)
         nb.bind("<<NotebookTabChanged>>", lambda _e=None: _update_nav_highlight(nb.index("current")))
         _update_nav_highlight(0)
 
@@ -241,7 +167,7 @@ class SettingsWindow(SettingsPreviewMixin):
                         first_idx = idx
                 else:
                     nb.tab(tab_widget, state="hidden")
-                    self._nav_buttons[idx].config(state="disabled", bg=rail, disabledforeground=muted)
+                    self._nav_buttons[idx].config(state="disabled")
             if first_idx is not None and q:
                 _select_nav(first_idx)
             elif not q:
@@ -274,7 +200,7 @@ class SettingsWindow(SettingsPreviewMixin):
             return
         self._root.update_idletasks()
         sw, sh = self._root.winfo_screenwidth(), self._root.winfo_screenheight()
-        target_w, target_h = min(1060, max(780, int(sw * 0.85))), min(780, max(540, int(sh * 0.84)))
+        target_w, target_h = min(1100, max(780, int(sw * 0.85))), min(790, max(540, int(sh * 0.84)))
         self._root.geometry(f"{target_w}x{target_h}+{max(20, (sw - target_w) // 2)}+{max(20, (sh - target_h) // 3)}")
 
     def _get_current_exclusions_from_text(self) -> list[str]:
@@ -324,10 +250,8 @@ class SettingsWindow(SettingsPreviewMixin):
     def _update_snip_display(self) -> None:
         if self._snip_text is None:
             return
-        lines = []
-        for s in self._managed_snippets:
-            preview = s.replacement.replace("\n", "\\n")
-            lines.append(f"{s.trigger} => {preview}")
+        nl_esc = "\\n"
+        lines = [f"{s.trigger} => {s.replacement.replace(chr(10), nl_esc)}" for s in self._managed_snippets]
         text = "\n".join(lines)
         self._snip_text.delete("1.0", "end")
         self._snip_text.insert("1.0", text)
@@ -356,7 +280,7 @@ class SettingsWindow(SettingsPreviewMixin):
         if self._root is None or not self._root.winfo_exists():
             return
         try:
-            self._saved_label.config(text="✓ " + t("settings.saved_flash", "ذخیره و اعمال شد — پنجره باز ماند"))
+            self._saved_label.config(text="✓ " + t("settings.saved_flash", "Saved & applied"))
             if getattr(self, "_saved_flash_job", None):
                 self._root.after_cancel(self._saved_flash_job)
             self._saved_flash_job = self._root.after(2500, lambda: self._saved_label.config(text=""))

@@ -35,6 +35,7 @@ from ravan.ui.theme_palettes import (
     get_active_palette,
     get_dpi_scale,
     get_macos_palette,
+    get_settings_palette,
     get_ui_font,
     load_bundled_fonts,
 )
@@ -209,8 +210,12 @@ def apply_theme_to_ttk(
     style.configure("Treeview.Heading", background=bg, foreground=subtext, bordercolor=border, font=font_bold, padding=[8, 6])
     style.map("Treeview.Heading", background=[("active", card)], foreground=[("active", fg)])
 
-    style.configure("TScrollbar", background=card, bordercolor=bg, troughcolor=bg, arrowcolor=subtext)
-    style.map("TScrollbar", background=[("active", border), ("pressed", highlight)])
+    for sb_name in ("TScrollbar", "Vertical.TScrollbar", "Horizontal.TScrollbar"):
+        style.configure(
+            sb_name, background=border, bordercolor=bg, lightcolor=border, darkcolor=border,
+            troughcolor=bg, arrowcolor=subtext, gripcount=0, relief="flat", borderwidth=0, width=10,
+        )
+        style.map(sb_name, background=[("active", subtext), ("pressed", highlight)])
     style.configure("TSeparator", background=border)
     return style
 
@@ -229,5 +234,5 @@ __all__ = [
     "get_dpi_scale", "get_fluent_palette", "get_glass_palette", "get_ios_palette",
     "get_macos_palette", "get_material_palette", "get_minimal_palette",
     "get_modern_palette", "get_neon_palette", "get_prediction_style",
-    "get_ui_font", "load_bundled_fonts", "rects_overlap", "resolve_popup_position",
+    "get_settings_palette", "get_ui_font", "load_bundled_fonts", "rects_overlap", "resolve_popup_position",
 ]

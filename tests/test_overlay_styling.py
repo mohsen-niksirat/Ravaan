@@ -49,9 +49,9 @@ def test_candidate_row_contrast_safety_neon_custom_cyan():
         assert row._text.cget("fg") == "#080811", "Text on bright cyan background must be dark"
         assert row._badge.cget("fg") == "#080811", "Badge on bright cyan background must be dark"
 
-        # Unselected row on dark background
+        # Unselected row on dark background uses the custom fg (#F0F6FC)
         row.set_candidate(cand, index=0, selected=False, tokens=tokens, f_sz=12)
-        assert row._text.cget("fg") == "#00FF66", "Text on dark neon background must be electric green"
+        assert row._text.cget("fg") == "#F0F6FC", "Text on dark neon custom background must use custom fg"
     finally:
         root.destroy()
 
