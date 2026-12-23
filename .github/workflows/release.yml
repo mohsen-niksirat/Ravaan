@@ -133,6 +133,7 @@ jobs:
   build-posix:
     name: Build Portable Package (${{ matrix.os_label }})
     strategy:
+      fail-fast: false
       matrix:
         include:
           - runner: ubuntu-latest
@@ -161,14 +162,15 @@ jobs:
       - name: Build wheel & source distribution
         run: |
           VER="${GITHUB_REF_NAME#v}"
+          mkdir -p dist_posix dist_archive
           python -m build --outdir dist_posix
-          tar -czf "dist_posix/Ravaan-${{ matrix.os_label }}-${VER}.tar.gz" -C dist_posix .
+          tar -czf "dist_archive/Ravaan-${{ matrix.os_label }}-${VER}.tar.gz" -C dist_posix .
 
       - name: Upload POSIX build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: release-artifacts-${{ matrix.os_label }}
-          path: dist_posix/Ravaan-*.tar.gz
+          path: dist_archive/Ravaan-*.tar.gz
 
   publish:
     name: Publish Release
