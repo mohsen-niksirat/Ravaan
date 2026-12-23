@@ -45,7 +45,9 @@ class MacroSaveDialog:
         top.title(t("macro.dialog_title", "Save Keystroke Macro"))
         top.geometry("460x280")
         top.resizable(False, False)
-        top.attributes("-topmost", True)
+        if self._parent is not None and getattr(self._parent, "winfo_ismapped", lambda: False)():
+            top.transient(self._parent)
+        top.lift()
         palette = get_active_palette()
         apply_window_decorations(top, palette)
         apply_theme_to_ttk(top, palette)

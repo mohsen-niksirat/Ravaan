@@ -54,7 +54,9 @@ class PackageExportDialog:
         top.title(t("packages.export_title", "Export Ravaan Snippet Package"))
         top.geometry("540x540")
         top.minsize(460, 460)
-        top.attributes("-topmost", True)
+        if self.parent is not None and getattr(self.parent, "winfo_ismapped", lambda: False)():
+            top.transient(self.parent)
+        top.lift()
         palette = get_active_palette()
         apply_window_decorations(top, palette)
         apply_theme_to_ttk(top, palette)

@@ -250,3 +250,23 @@ def test_settings_save_and_reload_roundtrip(tmp_path: Path, monkeypatch: pytest.
     finally:
         win._close()
     assert get_prediction_style("macos", "dark").name == "macos"
+
+
+def test_settings_window_does_not_lock_always_on_top() -> None:
+    """SettingsWindow must raise to front on open without staying always-on-top over other apps."""
+    set_locale("en")
+    cfg = Config(ui_language="en", theme_mode="dark")
+    win = SettingsWindow(cfg)
+    try:
+        win.show()
+        win.tick()
+        assert win._root is not None
+        assert not bool(win._root.attributes("-topmost"))
+
+        # Re-invoking show() while open brings it to front once and still clears -topmost
+        win.show()
+        win.tick()
+        assert not bool(win._root.attributes("-topmost"))
+    finally:
+        win._close()
+

@@ -80,7 +80,9 @@ class PackagePreviewDialog:
         top.title(t("packages.import_title", "Import Ravaan Snippet Package"))
         top.geometry("560x520")
         top.minsize(480, 420)
-        top.attributes("-topmost", True)
+        if self.parent is not None and getattr(self.parent, "winfo_ismapped", lambda: False)():
+            top.transient(self.parent)
+        top.lift()
         palette = get_active_palette()
         apply_window_decorations(top, palette)
         apply_theme_to_ttk(top, palette)

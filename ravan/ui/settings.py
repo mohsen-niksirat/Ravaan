@@ -51,7 +51,24 @@ class SettingsWindow(SettingsPreviewMixin):
         return self._open
 
     def show(self) -> None:
+        already_built = self._open and self._built and self._root is not None
         self._open = True
+        if already_built:
+            self._bring_to_front()
+
+    def _bring_to_front(self) -> None:
+        if self._root is None or not self._root.winfo_exists():
+            return
+        try:
+            if self._root.state() == "iconic":
+                self._root.deiconify()
+            self._root.attributes("-topmost", True)
+            self._root.lift()
+            self._root.update_idletasks()
+            self._root.attributes("-topmost", False)
+            self._root.focus_force()
+        except tk.TclError:
+            pass
 
     def tick(self) -> None:
         if not self._open:
@@ -78,7 +95,6 @@ class SettingsWindow(SettingsPreviewMixin):
     def _build(self) -> None:
         self._root, self._owned_tk_root = create_managed_toplevel(self._parent)
         self._root.withdraw()
-        self._root.attributes("-topmost", True)
         self._root.resizable(True, True)
         self._root.minsize(720, 480)
         self._root.protocol("WM_DELETE_WINDOW", self._save_then_close)
@@ -89,7 +105,7 @@ class SettingsWindow(SettingsPreviewMixin):
         self._root.update_idletasks()
         self._center()
         self._root.deiconify()
-        self._root.focus_set()
+        self._bring_to_front()
 
     def _render_ui(self) -> None:
         if self._root is None:

@@ -7,6 +7,21 @@
 
 ---
 
+## Recorded GIF Walkthroughs / دموهای ضبط‌شده از محیط برنامه (`v4.3.0`)
+
+### 1. Word Prediction While Typing / پیشنهاد کلمه هنگام تایپ
+![Word prediction while typing](assets/demos/word-prediction.gif)
+
+### 2. Suggestion Appearance & Live Preview / شخصی‌سازی ظاهر پنجرهٔ پیشنهادها
+![Suggestion appearance live preview](assets/demos/suggestion-appearance.gif)
+
+### 3. Auto-Fix Modes in Settings / تنظیم حالت‌های اصلاح زبان کیبورد
+> تبدیل `sghl` به «سلام» در این تصویر، مثال نوشته‌شده داخل تنظیمات است، نه ضبط تایپ زنده.
+
+![Keyboard layout auto-fix settings](assets/demos/keyboard-layout-autofix.gif)
+
+---
+
 ## Table of Contents / فهرست سناریوها
 1. [Scenario 1: Wrong Keyboard Layout Auto-Fix / اصلاح خودکار زبان صفحه‌کلید](#scenario-1-wrong-keyboard-layout-auto-fix)
 2. [Scenario 2: Persian Typography & ZWNJ Engine / درج خودکار نیم‌فاصله و اصلاح نگارشی](#scenario-2-persian-typography--zwnj-engine)

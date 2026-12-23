@@ -45,6 +45,11 @@ class UpdateDialog:
             )
         )
         self._root.attributes("-topmost", True)
+        self._root.after_idle(
+            lambda: self._root.attributes("-topmost", False)
+            if self._root is not None and self._root.winfo_exists()
+            else None
+        )
         self._root.resizable(False, False)
         palette = get_active_palette()
         apply_window_decorations(self._root, palette)

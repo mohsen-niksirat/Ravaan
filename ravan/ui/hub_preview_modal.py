@@ -43,7 +43,7 @@ def open_hub_preview_modal(
     win.resizable(False, False)
     if parent is not None and getattr(parent, "winfo_ismapped", lambda: False)():
         win.transient(parent)
-    win.attributes("-topmost", True)
+    win.lift()
     apply_window_decorations(win, pal)
 
     body = tk.Frame(win, bg=pal.bg_surface, highlightthickness=1, highlightbackground=pal.border_subtle, padx=18, pady=16)

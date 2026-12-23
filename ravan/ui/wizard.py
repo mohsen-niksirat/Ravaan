@@ -168,6 +168,7 @@ class FirstRunWizard:
         win.minsize(580, 520)
         win.resizable(True, True)
         win.attributes("-topmost", True)
+        win.after_idle(lambda: win.attributes("-topmost", False) if win.winfo_exists() else None)
         win.configure(bg=palette.bg)
         apply_window_decorations(win, palette)
         apply_theme_to_ttk(win, palette)
