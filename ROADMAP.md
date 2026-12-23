@@ -1,7 +1,9 @@
 # Roadmap
 
-## Completed (v4.x Series — Current: v4.4.0)
+## Completed (v4.x Series — Current: v4.4.1)
 
+- **v4.4.1 — Static Flicker-Free Settings & Windows-Focused Release CI**
+  - Upfront static pre-building of all Settings tabs, persistent `PredictionSampleView` in-place updates, Win32 `WS_CLIPCHILDREN` + `WM_SETREDRAW` redraw batching, and streamlined Windows-only GitHub Release workflow.
 - **v4.4.0 — Emerald-Slate Fluent Studio UI Redesign, Live Preview & Z-Order Fix**
   - Grouped sidebar (`Preferences`, `Workflow`, `More`), explicit `On`/`Off` toggle switches, responsive 2-column `Prediction` live preview rendering actual `CandidateRow` + `HintBar` widgets, refined `Neon HUD` style, non-blocking Settings window Z-order (`_bring_to_front`), and polished GitHub README demo GIFs.
 - **v4.3.0 — Offline Suite, Contract Hardening & Standalone Editor**

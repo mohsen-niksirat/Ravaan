@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: MohsenNiksirat.Ravaan
+PackageVersion: 4.4.1
+PackageLocale: fa-IR
+Publisher: Mohsen Niksirat
+PublisherUrl: https://github.com/mohsen-niksirat
+PublisherSupportUrl: https://github.com/mohsen-niksirat/Ravaan/issues
+Author: محسن نیک‌سیرت
+PackageName: روان (Ravaan)
+PackageUrl: https://github.com/mohsen-niksirat/Ravaan
+License: مجوز MIT
+LicenseUrl: https://github.com/mohsen-niksirat/Ravaan/blob/main/LICENSE
+Copyright: تمامی حقوق محفوظ است (c) ۲۰۲۶ محسن نیک‌سیرت
+CopyrightUrl: https://github.com/mohsen-niksirat/Ravaan/blob/main/LICENSE
+ShortDescription: دستیار هوشمند و امن تایپ دوزبانه فارسی و انگلیسی برای ویندوز بدون ارسال داده.
+Description: |-
+  روان (Ravaan) دستیار هوشمند تایپ فارسی و انگلیسی در ویندوز است که با تمرکز کامل بر حریم خصوصی
+  و بدون ارسال داده کار می‌کند. نسخه ۴.۴.۱ شامل جابه‌جایی کاملاً استاتیک و بدون پرش در تنظیمات،
+  پیش‌نمایش زنده درجا، طرح استودیویی تیره و Neon HUD و انتشار اختصاصی ویندوز است.
+Moniker: ravaan
+Tags:
+  - فارسی
+  - کیبورد
+  - تایپ
+  - نیم‌فاصله
+  - فینگلیش
+  - نگارش
+  - دستیار
+  - حریم‌خصوصی
+ReleaseNotesUrl: https://github.com/mohsen-niksirat/Ravaan/releases/tag/v4.4.1
+ManifestType: locale
+ManifestVersion: 1.6.0

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-24
+
+### Fixed
+- **Static Flicker-Free Settings Navigation & In-Place Live Preview (`ravan/ui/settings.py`, `ravan/ui/settings_builder.py`, `ravan/ui/prediction_sample.py`, `ravan/ui/settings_preview.py`, `ravan/ui/theme_dwm.py`)**:
+  - Statically pre-built all 10 Settings tabs at target viewport width while withdrawn so switching sections never constructs widgets on the fly.
+  - Replaced widget destruction in `Live preview` with persistent `PredictionSampleView` in-place updates, cached sidebar icons, no-op button redraw guards, `WS_CLIPCHILDREN`, and atomic Win32 `WM_SETREDRAW` batching.
+- **Windows-Focused Release Pipeline (`.github/workflows/release.yml`)**:
+  - Streamlined automated GitHub Releases exclusively for Windows artifacts (`Ravaan-Setup-*.exe`, `Ravaan-Portable-*.zip`, `SHA256SUMS.txt`) so Windows releases never block on non-Windows runner queues.
+
 ## [4.4.0] - 2026-12-24
 
 ### Added

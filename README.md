@@ -77,7 +77,7 @@ choco install ravaan
 
 ---
 
-### 2. Windows Installer (`Ravaan-Setup-4.4.0.exe`)
+### 2. Windows Installer (`Ravaan-Setup-4.4.1.exe`)
 Download the latest installer from [GitHub Releases](https://github.com/mohsen-niksirat/Ravaan/releases/latest).
 - **Per-User Non-Admin Installation:** Installs cleanly without requiring UAC administrator prompts or internet connectivity during first run.
 - **Data Preservation:** Keeps `%APPDATA%\Ravaan` intact across upgrades.
@@ -86,7 +86,7 @@ Download the latest installer from [GitHub Releases](https://github.com/mohsen-n
 
 ---
 
-### 3. Portable Archive (`Ravaan-Portable-4.4.0.zip`)
+### 3. Portable Archive (`Ravaan-Portable-4.4.1.zip`)
 - Zero-installation standalone package containing `Ravaan.exe` and documentation.
 - Extract anywhere and run immediately (great for USB drives and air-gapped environments).
 
