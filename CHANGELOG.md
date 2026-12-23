@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-23
+
+### Added
+- **Offline Contract & Mid-Request Stream Abort (`ravan/core/network.py`, `docs/OFFLINE_CONTRACT.md`)**:
+  - Wrapped HTTP responses in `_GuardedResponse` so enabling strict offline mid-request immediately closes the stream and raises `URLError`.
+- **Standalone Offline Editor & Output Kinds (`ravan/__main__.py`, `ravan/core/editor.py`, `ravan/ui/offline_editor.py`)**:
+  - Added `--editor` standalone flag decoupled from `RavanApp` and global Win32 hooks.
+  - Separated editor output kinds (`transform`, `report`, `lexicon`) so review/lexicon reports never overwrite source text via "Use result as input".
+- **Persian Grammar & Offline Suite (`ravan/core/grammar_fa.py`, `ravan/core/domains.py`, `ravan/core/voice_post.py`, `ravan/core/multicaret.py`)**:
+  - Expanded Persian preposition/formal rules with exact `(start, end)` spans, overlap resolution, and `include_style` filtering.
+  - Added offline domain dictionaries, voice transcript post-processing & Whisper model recommender, and multi-caret `$N`/`$0` tabstop parser.
+- **Local WAV Diagnostics, Hub Alignment & Packaging Clarity**:
+  - Added `transcribe_local_file_detailed()` strictly offline in `ravan/core/voice_file.py`.
+  - Aligned `hub/index.json` with `BUILTIN_HUB_PACKS` (`builtin://` URLs).
+  - Relabeled POSIX release tarballs as `Ravaan-CLI-Dev-*` with SHA-256 sums and added `docs/OFFLINE_PACKAGING.md` and `docs/PLATFORM_CAPABILITIES.md`.
+
+### Fixed
+- **POSIX Clipboard Hardening (`ravan/platform/clipboard_posix.py`)**:
+  - Selected Linux backend by active display session (`WAYLAND_DISPLAY` / `XDG_SESSION_TYPE` / `DISPLAY`), added subprocess timeouts, preserved raw UTF-8/ZWNJ/multiline text, and reported clear errors on headless/timeout/decode failures.
+
 ## [4.2.0] - 2026-12-23
 
 ### Added

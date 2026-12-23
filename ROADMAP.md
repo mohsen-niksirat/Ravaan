@@ -1,7 +1,9 @@
 # Roadmap
 
-## Completed (v4.x Series — Current: v4.2.0)
+## Completed (v4.x Series — Current: v4.3.0)
 
+- **v4.3.0 — Offline Suite, Contract Hardening & Standalone Editor**
+  - Strict-offline mid-request stream abort, `--editor` standalone mode, editor output kinds guarding source text, Persian grammar exact spans & overlap resolution, offline domain dictionaries, voice post-processing & local WAV diagnostics, multi-caret tabstop parser, aligned `hub/index.json`, hardened POSIX clipboard, and `Ravaan-CLI-Dev-*` packaging clarity.
 - **v4.2.0 — Cross-Platform Foundation & Multi-Platform Release CI**
   - Added POSIX (macOS/Linux) fallback adapter (`ravan/platform/posix.py`) matching Windows exports, parity tests, and `build-posix` release jobs in `.github/workflows/release.yml`.
 - **v4.1.0 — AI Model Discovery & Background Online Suggestions**
