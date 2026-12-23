@@ -36,6 +36,10 @@ def edit_text(text: str, mode: str) -> str:
         return _REPEAT.sub(r"\1", text)
     if mode == "formal":
         return _TOKEN.sub(lambda match: _FORMAL.get(match[0], match[0]), text)
+    if mode == "grammar_fa":
+        from .grammar_fa import apply_grammar_suggestions
+
+        return apply_grammar_suggestions(text)
     if mode == "review":
         notes = [f"تکرار واژه در جایگاه {m.start() + 1} — {m[1]}" for m in _REPEAT.finditer(text)]
         pairs = {"(": ")", "[": "]", "{": "}", "«": "»"}

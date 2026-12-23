@@ -30,3 +30,11 @@ def test_clean_text_has_no_false_positives():
     text = "سلام، گزارش نهایی پروژه آماده است و دربارهٔ زمان جلسه هماهنگ می‌کنیم."
     assert check_persian_grammar(text) == []
     assert apply_grammar_suggestions(text) == text
+
+
+def test_editor_integration():
+    from ravan.core.editor import edit_text
+
+    out = edit_text("در رابطه با ارسال فایل ممنون میشم خبر بدید.", "grammar_fa")
+    assert "دربارهٔ" in out
+    assert "سپاسگزار خواهم بود" in out

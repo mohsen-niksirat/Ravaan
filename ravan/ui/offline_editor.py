@@ -32,6 +32,7 @@ TOOLS = {
     "review": ("بررسی تکرار و نشانه‌ها", "Check repetitions and brackets"),
     "repeat": ("حذف تکرار واژه", "Remove repeated words"),
     "formal": ("تبدیل عبارت‌های محاوره‌ای", "Formal Persian phrases"),
+    "grammar_fa": ("اصلاح حروف اضافه و لحن اداری", "Prepositions & formal tone"),
     "lexicon": ("مترادف و اعراب", "Synonyms and diacritics"),
 }
 
