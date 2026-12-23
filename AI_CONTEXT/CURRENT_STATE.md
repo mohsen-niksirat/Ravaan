@@ -1,10 +1,25 @@
 # وضعیت جاری — Ravaan
 
-*(به‌روزرسانی نهایی: نسخه v3.1.0 — 2026-11-23)*
+*(به‌روزرسانی نهایی: نسخه v4.2.0 — 2026-12-23)*
 
 ## Git
 - شاخه: `main`
 - مخزن: https://github.com/mohsen-niksirat/Ravaan
+- آخرین ریلیز تگ‌شده: `v4.2.0` (شامل بیلدهای Windows، Linux و macOS در GitHub Actions)
+
+## خلاصه تغییرات نسخه‌های 3.1.0 تا 4.2.0
+- **v4.2.0:** افزودن آداپتور پایه کراس‌پلتفرم `ravan/platform/posix.py` برای macOS و Linux، تست‌های parity (`tests/test_platform_posix.py`) و جاب ماتریسی `build-posix` در `.github/workflows/release.yml` با آپلود آرتیفکت‌های `Ravaan-<os>-<ver>.tar.gz`.
+- **v4.1.0:** کشف خودکار مدل‌های هوش مصنوعی (`ravan/core/ai_models.py`) و اجرای پیشنهادهای آنلاین در پس‌زمینه (`ravan/ui/online_requests.py`).
+- **v4.0.0:** متمرکزسازی درخواست‌های شبکه (`ravan/core/network.py`) و افزودن حالت Strict Offline در تنظیمات و CLI.
+- **v3.9.0:** اتصال وزن‌های محلی `whisper.cpp` به دیکته صوتی و تبدیل فایل WAV.
+- **v3.8.0:** دستورات دایره‌ای قابل جستجو (`radial commands`) و زنجیره اکشن‌های ویرایشگر.
+- **v3.7.0:** تبدیل‌های کلیپ‌بورد و Windows OCR در پس‌زمینه.
+- **v3.6.0:** محافظت از نام‌های دو‌زبانه و پیش‌نمایش تبدیل پاراگراف.
+- **v3.5.0:** ویرایش و بازبینی محلی فارسی از طریق tray.
+- **v3.4.0:** زمینه نشست به‌تفکیک برنامه و تکمیل افعال فارسی.
+- **v3.3.0:** بهینه‌سازی امتیازدهی زمینه و کش پیشنهادها.
+- **v3.2.x:** بازطراحی تنظیمات، استایل‌های پیش‌بینی `Lagoon` و `Folio` و اصلاح ترازبندی فارسی/انگلیسی.
+- **v3.1.0:** مجموعه آفلاین پیشرفته، پیش‌بینی هیبرید Google Input Tools و هات‌کی مستقیم AI Magic.
 
 ## خلاصه تغییرات نسخه 3.0.0 (فازهای ۱ تا ۵)
 - **فاز ۱ (Fluent 2 UI & Modularization):** پیاده‌سازی کیت ویجت‌های برداری 2x-AA (`ravan/ui/widgets/` شامل `FluentToggleSwitch`, `FluentPillButton`, `FluentSegmentedControl`, `FluentEntry`, `FluentBadge`, `FluentCard`, `FluentSectionBanner` و ۲۲ آیکون برداری)، ماژولارسازی کامل `theme*.py` و `settings*.py` و lookup نقطه‌ای `i18n.py`.

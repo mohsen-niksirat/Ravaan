@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-23",
+  "packs": [
+    {
+      "pack_id": "official-letters-fa",
+      "version": "1.0.0",
+      "category": "official",
+      "title_en": "Official Persian Letters",
+      "title_fa": "نامه‌های اداری فارسی",
+      "description_en": "Ready-to-use formal Persian letter openings, closings, and date headers.",
+      "description_fa": "الگوهای آماده شروع، پایان، پیوست و تاریخ برای مکاتبات رسمی فارسی.",
+      "author": "Ravaan Team",
+      "download_url": "",
+      "sha256": "",
+      "snippet_count": 6,
+      "verified": true,
+      "tags": ["official", "persian", "letters"],
+      "preview_items": [
+        [";bism", "به نام خداوند بخشنده و مهربان"],
+        [";dear", "با سلام و احترام، احتراماً به استحضار می‌رساند"],
+        [";date", "تاریخ: {date_fa}"]
+      ]
+    },
+    {
+      "pack_id": "coding-prompts",
+      "version": "1.0.0",
+      "category": "coding",
+      "title_en": "Coding & AI Prompts",
+      "title_fa": "پرامپت و کدنویسی",
+      "description_en": "Snippets for code review, conventional commits, bug analysis, and Persian UI notes.",
+      "description_fa": "اسنیپت‌های کاربردی برای ریویو کد، کامیت استاندارد، تحلیل باگ و رابط فارسی.",
+      "author": "Ravaan Team",
+      "download_url": "",
+      "sha256": "",
+      "snippet_count": 5,
+      "verified": true,
+      "tags": ["coding", "prompts", "git"],
+      "preview_items": [
+        [";review", "Review this diff for correctness, security flaws, edge cases, and clarity:"],
+        [";commit", "feat(core): summarize concise behavioral change"],
+        [";fixbug", "Root cause analysis: ..."]
+      ]
+    },
+    {
+      "pack_id": "medical-legal-fa",
+      "version": "1.0.0",
+      "category": "medical_legal",
+      "title_en": "Medical & Legal Templates",
+      "title_fa": "قالب‌های پزشکی و حقوقی",
+      "description_en": "Formal clinical follow-up notes, contract clauses, and confidentiality notices.",
+      "description_fa": "قالب‌های آماده برای یادداشت‌های پزشکی، بندهای قرارداد و محرمانگی.",
+      "author": "Ravaan Team",
+      "download_url": "",
+      "sha256": "",
+      "snippet_count": 5,
+      "verified": true,
+      "tags": ["medical", "legal", "contracts"],
+      "preview_items": [
+        [";rx", "تشخیص بالینی اولیه و برنامه درمانی پیشنهادی بیمار"],
+        [";contract", "این قرارداد در تاریخ {date_fa} تنظیم و امضا گردید."],
+        [";confidential", "کلیه اطلاعات محرمانه تلقی شده..."]
+      ]
+    },
+    {
+      "pack_id": "proverbs-symbols-fa",
+      "version": "1.0.0",
+      "category": "proverbs",
+      "title_en": "Proverbs & Symbols",
+      "title_fa": "ضرب‌المثل و نمادها",
+      "description_en": "Classic Persian proverbs, ZWNJ helper, arrows, checkmarks, and polite thanks.",
+      "description_fa": "ضرب‌المثل‌های فارسی، نیم‌فاصله، فلش، تیک و عبارت‌های قدردانی.",
+      "author": "Ravaan Team",
+      "download_url": "",
+      "sha256": "",
+      "snippet_count": 6,
+      "verified": true,
+      "tags": ["proverbs", "symbols", "emoji"],
+      "preview_items": [
+        [";sabr", "گر صبر کنی ز غوره حلوا سازی"],
+        [";check", "✓"],
+        [";arrow", "←"]
+      ]
+    }
+  ]
+}
