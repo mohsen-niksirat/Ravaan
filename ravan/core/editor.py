@@ -40,6 +40,10 @@ def edit_text(text: str, mode: str) -> str:
         from .grammar_fa import apply_grammar_suggestions
 
         return apply_grammar_suggestions(text)
+    if mode == "grammar_review":
+        from .grammar_fa import format_grammar_review
+
+        return format_grammar_review(text)
     if mode == "review":
         notes = [f"تکرار واژه در جایگاه {m.start() + 1} — {m[1]}" for m in _REPEAT.finditer(text)]
         pairs = {"(": ")", "[": "]", "{": "}", "«": "»"}

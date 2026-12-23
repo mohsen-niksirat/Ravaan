@@ -33,6 +33,7 @@ TOOLS = {
     "repeat": ("حذف تکرار واژه", "Remove repeated words"),
     "formal": ("تبدیل عبارت‌های محاوره‌ای", "Formal Persian phrases"),
     "grammar_fa": ("اصلاح حروف اضافه و لحن اداری", "Prepositions & formal tone"),
+    "grammar_review": ("بازبینی تعاملی گرامر فارسی", "Interactive grammar review"),
     "lexicon": ("مترادف و اعراب", "Synonyms and diacritics"),
 }
 

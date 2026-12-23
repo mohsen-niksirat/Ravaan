@@ -92,6 +92,76 @@ _RULES: tuple[tuple[re.Pattern[str], str, str, str, str], ...] = (
         "Prefer 'برای ارسال' over bureaucratic 'نسبت به ارسال'.",
         "preposition",
     ),
+    (
+        re.compile(r"\bدر\s+مورد\s+این\s+که\b"),
+        "دربارهٔ این‌که",
+        "کاربرد «دربارهٔ این‌که» با نیم‌فاصله استانداردتر است.",
+        "Use 'دربارهٔ این‌که' with ZWNJ.",
+        "style",
+    ),
+    (
+        re.compile(r"\bبه\s+علت\s+این\s+که\b"),
+        "زیرا",
+        "در ویرایش ساده «زیرا» یا «چون» روان‌تر از «به علت این که» است.",
+        "Prefer 'زیرا' or 'چون' over 'به علت این که'.",
+        "formal",
+    ),
+    (
+        re.compile(r"\bاقدام\s+به\s+بررسی\b"),
+        "بررسی",
+        "حذف «اقدام به» جمله را کوتاه‌تر و دقیق‌تر می‌کند.",
+        "Replace verbose 'اقدام به بررسی' with 'بررسی'.",
+        "style",
+    ),
+    (
+        re.compile(r"\bمی‌توان\s+گفت\s+که\b"),
+        "می‌توان گفت",
+        "حذف «که» زائد جمله را روان‌تر می‌کند.",
+        "Drop redundant 'که' after 'می‌توان گفت'.",
+        "style",
+    ),
+    (
+        re.compile(r"\bدر\s+حال\s+حاضر\s+فعلاً\b"),
+        "اکنون",
+        "ترکیب «در حال حاضر فعلاً» حشو است؛ از «اکنون» استفاده کنید.",
+        "Remove redundant phrase; use 'اکنون'.",
+        "style",
+    ),
+    (
+        re.compile(r"\bخواهش\s+میکنم\b"),
+        "خواهش می‌کنم",
+        "پیشوند «می» باید با نیم‌فاصله نوشته شود.",
+        "Insert ZWNJ in 'می‌کنم'.",
+        "zwnj",
+    ),
+    (
+        re.compile(r"\bبازم\b"),
+        "باز هم",
+        "در نوشتار رسمی «باز هم» به‌صورت دو واژه جدا نوشته می‌شود.",
+        "Use formal 'باز هم' instead of colloquial 'بازم'.",
+        "formal",
+    ),
+    (
+        re.compile(r"\bمیتونید\b"),
+        "می‌توانید",
+        "در نوشتار رسمی «می‌توانید» با نیم‌فاصله استاندارد است.",
+        "Use formal 'می‌توانید' instead of colloquial 'میتونید'.",
+        "formal",
+    ),
+    (
+        re.compile(r"\bباید\s+به\s+یاد\s+داشت\s+که\b"),
+        "باید توجه داشت که",
+        "عبارت «باید توجه داشت که» در متن رسمی دقیق‌تر است.",
+        "Use 'باید توجه داشت که' in formal writing.",
+        "formal",
+    ),
+    (
+        re.compile(r"\bدر\s+راستای\s+این\b"),
+        "برای این",
+        "در ویرایش ساده «برای این» یا «در جهت این» روان‌تر است.",
+        "Prefer 'برای این' over bureaucratic 'در راستای این'.",
+        "preposition",
+    ),
 )
 
 
@@ -122,3 +192,15 @@ def apply_grammar_suggestions(text: str) -> str:
     for pattern, replacement, _rfa, _ren, _cat in _RULES:
         out = pattern.sub(replacement, out)
     return out
+
+
+def format_grammar_review(text: str, *, persian: bool = True) -> str:
+    """Format an interactive review report of grammar/preposition suggestions."""
+    hints = check_persian_grammar(text)
+    if not hints:
+        return "پیشنهادی برای اصلاح یافت نشد." if persian else "No grammar suggestions found."
+    lines: list[str] = []
+    for idx, hint in enumerate(hints, 1):
+        reason = hint.reason_fa if persian else hint.reason_en
+        lines.append(f"{idx}. «{hint.span}» ← «{hint.replacement}» ({hint.category})\n   {reason}")
+    return "\n".join(lines)

@@ -38,3 +38,8 @@ def test_editor_integration():
     out = edit_text("در رابطه با ارسال فایل ممنون میشم خبر بدید.", "grammar_fa")
     assert "دربارهٔ" in out
     assert "سپاسگزار خواهم بود" in out
+
+    review = edit_text("به علت این که زمان کم است میتونید اقدام به بررسی کنید.", "grammar_review")
+    assert "زیرا" in review
+    assert "می‌توانید" in review
+    assert "بررسی" in review
