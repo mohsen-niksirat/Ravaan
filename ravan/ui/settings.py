@@ -18,6 +18,8 @@ from ravan.ui.theme import (
     apply_window_decorations,
     create_managed_toplevel,
     destroy_managed_toplevel,
+    enable_clip_children,
+    freeze_window_redraw,
     get_dpi_scale,
     get_settings_palette,
 )
@@ -101,9 +103,10 @@ class SettingsWindow(SettingsPreviewMixin):
         palette = get_settings_palette(getattr(self.cfg, "theme_mode", "auto"))
         apply_window_decorations(self._root, palette)
         apply_theme_to_ttk(self._root, palette)
+        self._center()
         self._render_ui()
         self._root.update_idletasks()
-        self._center()
+        enable_clip_children(self._root)
         self._root.deiconify()
         self._bring_to_front()
 
@@ -139,12 +142,20 @@ class SettingsWindow(SettingsPreviewMixin):
 
         def _select_nav(idx: int) -> None:
             tabs = nb.tabs()
-            if 0 <= idx < len(tabs):
+            if not (0 <= idx < len(tabs)):
+                return
+            try:
+                if nb.index("current") == idx:
+                    _update_nav_highlight(idx)
+                    return
+            except tk.TclError:
+                pass
+            with freeze_window_redraw(self._root):
+                _update_nav_highlight(idx)
                 try:
                     nb.select(tabs[idx])
                 except tk.TclError:
                     pass
-            _update_nav_highlight(idx)
 
         content_host, _h, _sh, _update_nav_highlight = build_sidebar_and_header(
             self, frm, palette, dpi, rtl, dummy_nb_items, _select_nav
@@ -156,8 +167,13 @@ class SettingsWindow(SettingsPreviewMixin):
             nb = ttk.Notebook(content_host)
         nb.pack(fill="both", expand=True)
         self._nb = nb
+        enable_clip_children(frm)
+        enable_clip_children(content_host)
+        enable_clip_children(nb)
 
-        tabs_list = [_ScrollableTab(nb, palette, rtl=rtl, padding=4) for _ in range(10)]
+        est_tab_w = max(560, min(1100, int(self._root.winfo_screenwidth() * 0.85)) - 284)
+        tabs_list = [_ScrollableTab(nb, palette, rtl=rtl, padding=4, initial_width=est_tab_w) for _ in range(10)]
+        nb.bind("<Configure>", lambda e: [tb.set_width(max(200, e.width - 14)) for tb in tabs_list])
         nav_items = [
             (tabs_list[i].outer, icon_name, title, kws)
             for i, (_none, icon_name, title, kws) in enumerate(dummy_nb_items)
@@ -209,7 +225,8 @@ class SettingsWindow(SettingsPreviewMixin):
         self.cfg.ui_language = "fa" if "فارسی" in val else ("en" if "English" in val else "auto")
         set_locale(self.cfg.ui_language)
         if self._root:
-            self._render_ui()
+            with freeze_window_redraw(self._root):
+                self._render_ui()
 
     def _center(self) -> None:
         if self._root is None:

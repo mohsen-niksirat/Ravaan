@@ -30,7 +30,14 @@ from ravan.ui.widgets import FluentCard, FluentSectionBanner
 class _ScrollableTab:
     """Scrollable container for Notebook tabs with responsive layout and mousewheel handling."""
 
-    def __init__(self, notebook: ttk.Notebook, palette: Palette, rtl: bool = False, padding: int = 8) -> None:
+    def __init__(
+        self,
+        notebook: ttk.Notebook,
+        palette: Palette,
+        rtl: bool = False,
+        padding: int = 8,
+        initial_width: int = 780,
+    ) -> None:
         self.outer = ttk.Frame(notebook)
         self.canvas = tk.Canvas(self.outer, bg=palette.bg_base, highlightthickness=0, borderwidth=0)
         self.scrollbar = ttk.Scrollbar(self.outer, orient="vertical", command=self.canvas.yview)
@@ -39,9 +46,16 @@ class _ScrollableTab:
         self.canvas.pack(side="right" if rtl else "left", fill="both", expand=True)
 
         self.inner = ttk.Frame(self.canvas, padding=padding)
-        self.win_id = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfig(self.win_id, width=max(100, e.width)))
+        self._last_w = max(100, int(initial_width))
+        self.win_id = self.canvas.create_window((0, 0), window=self.inner, anchor="nw", width=self._last_w)
+        self.canvas.bind("<Configure>", lambda e: self.set_width(e.width))
         self.inner.bind("<Configure>", lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+
+    def set_width(self, width: int) -> None:
+        w = max(100, int(width))
+        if w != self._last_w and self.canvas.winfo_exists():
+            self._last_w = w
+            self.canvas.itemconfig(self.win_id, width=w)
 
         def _on_wheel(e: tk.Event) -> None:
             if not self.canvas.winfo_exists():
@@ -150,13 +164,7 @@ def prepare_sections(win, tabs, notebook, pad):
         for index in sorted(pending):
             build(index)
 
-    def selected(_event):
-        if notebook.select():
-            build(notebook.index("current"))
-
-    if win._parent is None:
-        finish()
-    else:
-        build(0)
-        notebook.bind("<<NotebookTabChanged>>", selected, add="+")
+    # Statically build all sections upfront while the window is still withdrawn so
+    # switching tabs never constructs widgets on the fly or flashes an empty canvas.
+    finish()
     return finish

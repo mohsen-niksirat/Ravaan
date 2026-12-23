@@ -86,14 +86,16 @@ class FluentToggleSwitch(tk.Frame):
         )
         self._sw_canvas.pack(side=trail_side, pady=2)
         self._state_lbl.pack(side=trail_side, padx=(6, 0) if rtl else (0, 6))
+        self._img_item = self._sw_canvas.create_image(20, 11)
+        self._draw_sig: tuple[bool, bool] | None = None
 
         click_targets: list[tk.Widget] = [self, text_col, ctrl_box, self._sw_canvas, self._lbl, self._state_lbl]
         if self._sub_lbl is not None:
             click_targets.append(self._sub_lbl)
         for w in click_targets:
             w.bind("<Button-1>", self._on_click)
-            w.bind("<Enter>", lambda _e: self._set_hover(True))
-            w.bind("<Leave>", lambda _e: self._set_hover(False))
+        self.bind("<Enter>", lambda _e: self._set_hover(True))
+        self.bind("<Leave>", lambda _e: self._set_hover(False))
         self.variable.trace_add("write", lambda *_: self._redraw())
         self._redraw()
 
@@ -104,30 +106,32 @@ class FluentToggleSwitch(tk.Frame):
         return "break"
 
     def _set_hover(self, state: bool) -> None:
-        self._hovered = state
-        self._redraw()
+        if self._hovered != state:
+            self._hovered = state
+            self._redraw()
 
     def _redraw(self) -> None:
         if not self._sw_canvas.winfo_exists():
             return
         is_on = bool(self.variable.get())
+        sig = (is_on, self._hovered)
+        if sig == self._draw_sig:
+            return
+        self._draw_sig = sig
         is_dark = self.palette.name in ("dark", "high_contrast")
-        off_track = "#253039" if is_dark else "#DCE4E8"
-        off_border = "#4A5966" if is_dark else "#9AAAB6"
+        off_track, off_border = ("#253039", "#4A5966") if is_dark else ("#DCE4E8", "#9AAAB6")
         thumb_on = "#000000" if self.palette.name == "high_contrast" else "#FFFFFF"
         thumb_off = "#C2CDD6" if is_dark else "#5B6B77"
         state_txt = ("روشن" if is_on else "خاموش") if self.rtl else ("On" if is_on else "Off")
         self._state_lbl.configure(text=state_txt, fg=self.palette.fg if is_on else self.palette.subtext)
         pil_img = render_toggle_switch_image(
             is_on=is_on, hovered=self._hovered, width=40, height=22,
-            accent_hex=self.palette.highlight, off_bg_hex=off_track,
-            border_hex=off_border, thumb_on_hex=thumb_on,
-            thumb_off_hex=thumb_off, parent_bg_hex=self._bg_col, rtl=self.rtl,
+            accent_hex=self.palette.highlight, off_bg_hex=off_track, border_hex=off_border,
+            thumb_on_hex=thumb_on, thumb_off_hex=thumb_off, parent_bg_hex=self._bg_col, rtl=self.rtl,
         )
         try:
             self._photo = ImageTk.PhotoImage(pil_img, master=self._sw_canvas)
-            self._sw_canvas.delete("all")
-            self._sw_canvas.create_image(20, 11, image=self._photo)
+            self._sw_canvas.itemconfigure(self._img_item, image=self._photo)
         except Exception:
             pass
 
@@ -169,18 +173,16 @@ class FluentPillButton(tk.Canvas):
     def configure(self, cnf: dict[str, Any] | None = None, **kw: Any) -> Any:  # type: ignore[override]
         opts = {**(cnf or {}), **kw}
         needs_redraw = False
-        if "state" in opts:
-            self._state = str(opts.pop("state"))
-            super().configure(cursor="hand2" if self._state != "disabled" else "arrow")
-            needs_redraw = True
-        if "text" in opts:
-            self._text = str(opts.pop("text"))
-            needs_redraw = True
+        for opt_k, attr_k in (("state", "_state"), ("text", "_text"), ("variant", "_variant")):
+            if opt_k in opts:
+                new_v = str(opts.pop(opt_k))
+                if new_v != getattr(self, attr_k):
+                    setattr(self, attr_k, new_v)
+                    if opt_k == "state":
+                        super().configure(cursor="hand2" if new_v != "disabled" else "arrow")
+                    needs_redraw = True
         if "command" in opts:
             self._command = opts.pop("command")
-        if "variant" in opts:
-            self._variant = str(opts.pop("variant"))
-            needs_redraw = True
         for k in ("bg", "fg", "activebackground", "activeforeground", "font", "highlightbackground"):
             opts.pop(k, None)
         res = super().configure(**opts) if opts else None
@@ -243,8 +245,12 @@ class FluentPillButton(tk.Canvas):
             return
         w, h = max(40, int(w)), max(22, int(h))
         fill_hex, fg_hex, border_hex = self._resolve_colors()
-        self.delete("all")
+        sig = (w, h, fill_hex, fg_hex, border_hex, self._text, self._variant, self._icon_name)
+        if sig == getattr(self, "_draw_sig", None):
+            return
+        self._draw_sig = sig
         pil_img = render_rounded_surface(w, h, radius=min(10, h // 2), fill_hex=fill_hex, border_hex=border_hex, bg_hex=self._parent_bg)
+        self.delete("all")
         try:
             self._photo = ImageTk.PhotoImage(pil_img, master=self)
             self.create_image(w // 2, h // 2, image=self._photo)
@@ -344,27 +350,24 @@ class FluentEntry(tk.Frame):
 
         if self._ext_var is not None:
             init_val = self._ext_var.get()
-            if init_val:
-                self.entry.insert(0, init_val)
-            else:
-                self._show_placeholder()
+            self.entry.insert(0, init_val) if init_val else self._show_placeholder()
             self._ext_var.trace_add("write", self._on_ext_var_changed)
         else:
             self._show_placeholder()
 
     def _show_placeholder(self) -> None:
-        if not self.placeholder:
-            return
-        self._showing_placeholder = True
-        self.entry.configure(fg=self.palette.subtext, show="")
-        self.entry.delete(0, tk.END)
-        self.entry.insert(0, self.placeholder)
+        if self.placeholder:
+            self._showing_placeholder = True
+            self.entry.configure(fg=self.palette.subtext, show="")
+            self.entry.delete(0, tk.END)
+            self.entry.insert(0, self.placeholder)
 
     def _hide_placeholder(self) -> None:
         if self._showing_placeholder:
             self._showing_placeholder = False
             self.entry.delete(0, tk.END)
-            self.entry.configure(fg=self.palette.fg, show="" if (not self._password or self._password_visible) else "•")
+            sh = "" if (not self._password or self._password_visible) else "•"
+            self.entry.configure(fg=self.palette.fg, show=sh)
 
     def _on_focus_in(self, _e: Any = None) -> None:
         self.configure(highlightbackground=self.palette.border_focus)
@@ -399,7 +402,6 @@ class FluentEntry(tk.Frame):
             self.entry.insert(0, val)
 
     def get(self) -> str:
-        """Return actual user input, never the placeholder string."""
         return "" if self._showing_placeholder else self.entry.get()
 
     def set(self, value: str) -> None:

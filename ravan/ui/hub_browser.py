@@ -10,7 +10,7 @@ from typing import Any
 from ravan.core.hub import HUB_CATEGORIES, HubManager, HubPack
 from ravan.core.i18n import is_rtl, t
 from ravan.ui.hub_preview_modal import get_hub_badge_colors, open_hub_preview_modal
-from ravan.ui.theme import Palette, get_active_palette, get_ui_font
+from ravan.ui.theme import Palette, freeze_window_redraw, get_active_palette, get_ui_font
 from ravan.ui.widgets import FluentBadge, FluentCard, FluentEntry, FluentPillButton
 
 
@@ -95,6 +95,8 @@ class RavaanHubPanel:
             self._cat_buttons[cid] = btn
 
     def select_category(self, category_id: str) -> None:
+        if category_id == self._selected_category:
+            return
         self._selected_category = category_id
         for cid, btn in self._cat_buttons.items():
             btn.configure(variant="primary" if cid == category_id else "secondary")
@@ -114,21 +116,22 @@ class RavaanHubPanel:
         return out
 
     def _render_cards(self) -> None:
-        for ch in self._cards_frame.winfo_children():
-            ch.destroy()
-        p, rtl = self.palette, self.rtl
-        packs = self.filtered_packs()
-        if not packs:
-            ttk.Label(
-                self._cards_frame, text=t("hub.no_matches", "بسته‌ای با این مشخصات یافت نشد." if rtl else "No matching packs found."),
-                style="CardSub.TLabel",
-            ).grid(row=0, column=0, columnspan=2, pady=12)
-            return
+        with freeze_window_redraw(self.card):
+            for ch in self._cards_frame.winfo_children():
+                ch.destroy()
+            p, rtl = self.palette, self.rtl
+            packs = self.filtered_packs()
+            if not packs:
+                ttk.Label(
+                    self._cards_frame, text=t("hub.no_matches", "بسته‌ای با این مشخصات یافت نشد." if rtl else "No matching packs found."),
+                    style="CardSub.TLabel",
+                ).grid(row=0, column=0, columnspan=2, pady=12)
+                return
 
-        for idx, pack in enumerate(packs):
-            row_i = idx // 2
-            col_i = (1 - (idx % 2)) if rtl else (idx % 2)
-            self._build_pack_card(pack, row_i, col_i, p, rtl)
+            for idx, pack in enumerate(packs):
+                row_i = idx // 2
+                col_i = (1 - (idx % 2)) if rtl else (idx % 2)
+                self._build_pack_card(pack, row_i, col_i, p, rtl)
 
     def _build_pack_card(self, pack: HubPack, row_i: int, col_i: int, p: Palette, rtl: bool) -> None:
         lead, trail = ("right", "left") if rtl else ("left", "right")

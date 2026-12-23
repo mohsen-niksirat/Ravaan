@@ -7,7 +7,12 @@ from typing import Any
 
 from ravan.core.i18n import is_rtl
 from ravan.ui.prediction_sample import render_prediction_sample
-from ravan.ui.theme import get_prediction_style, get_settings_palette, get_ui_font
+from ravan.ui.theme import (
+    freeze_window_redraw,
+    get_prediction_style,
+    get_settings_palette,
+    get_ui_font,
+)
 
 _STYLE_LABELS: dict[str, str] = {
     "lagoon": "Lagoon",
@@ -177,12 +182,10 @@ class SettingsPreviewMixin:
             return default
 
     def _render_style_preview(self) -> None:
-        """Render the actual floating window widgets inside the Live preview card."""
+        """Update the static floating popup widgets inside the Live preview card in-place."""
         preview = getattr(self, "_style_preview", None)
         if preview is None or not preview.winfo_exists():
             return
-        for ch in preview.winfo_children():
-            ch.destroy()
 
         style = (
             self._prediction_ui_style_var.get()
@@ -223,14 +226,6 @@ class SettingsPreviewMixin:
             else bool(getattr(self.cfg, "suggestion_accept_enter", False))
         )
 
-        badge = getattr(self, "_preview_style_badge", None)
-        if badge is not None and badge.winfo_exists():
-            lbl_txt = _STYLE_LABELS.get(style, style.upper())
-            if style == "neon" and not use_custom:
-                badge.configure(text=lbl_txt, bg="#2E1B42", fg="#E3A3F7", highlightbackground="#5D3A7E")
-            else:
-                badge.configure(text=lbl_txt, bg=win_pal.badge_bg, fg=win_pal.badge_fg, highlightbackground=win_pal.border_subtle)
-
         is_dark_stage = win_pal.name in ("dark", "high_contrast")
         from ravan.ui.preview_graphics import render_style_chassis
 
@@ -244,30 +239,48 @@ class SettingsPreviewMixin:
             layout=layout,
         )
 
-        stage = tk.Frame(preview, bg=win_pal.bg_surface)
-        stage.pack(fill="both", expand=True)
-        render_prediction_sample(
-            stage,
-            tokens,
-            rtl_ui,
-            font_size=font_sz,
-            opacity=opacity_pct / 100.0,
-            max_candidates=max_cands,
-            quickpick_digits=qp_digits,
-            accept_enter=acc_enter,
-            stage_dark=is_dark_stage,
-        )
+        with freeze_window_redraw(preview):
+            badge = getattr(self, "_preview_style_badge", None)
+            if badge is not None and badge.winfo_exists():
+                lbl_txt = _STYLE_LABELS.get(style, style.upper())
+                if style == "neon" and not use_custom:
+                    badge.configure(text=lbl_txt, bg="#2E1B42", fg="#E3A3F7", highlightbackground="#5D3A7E")
+                else:
+                    badge.configure(text=lbl_txt, bg=win_pal.badge_bg, fg=win_pal.badge_fg, highlightbackground=win_pal.border_subtle)
 
-        caption = (
-            "نمونهٔ پیشنهادها با تنظیمات ظاهری فعلی."
-            if rtl_ui
-            else "Sample suggestions for the current appearance settings."
-        )
-        tk.Label(
-            preview,
-            text=caption,
-            bg=win_pal.bg_surface,
-            fg=win_pal.subtext,
-            font=get_ui_font(size=8, rtl=rtl_ui),
-            anchor="e" if rtl_ui else "w",
-        ).pack(fill="x", pady=(8, 2))
+            children = preview.winfo_children()
+            if len(children) == 2 and isinstance(children[0], tk.Frame) and isinstance(children[1], tk.Label):
+                stage, cap_lbl = children[0], children[1]
+                stage.configure(bg=win_pal.bg_surface)
+            else:
+                for ch in children:
+                    ch.destroy()
+                stage = tk.Frame(preview, bg=win_pal.bg_surface)
+                stage.pack(fill="both", expand=True)
+                cap_lbl = tk.Label(preview, bg=win_pal.bg_surface)
+                cap_lbl.pack(fill="x", pady=(8, 2))
+
+            render_prediction_sample(
+                stage,
+                tokens,
+                rtl_ui,
+                font_size=font_sz,
+                opacity=opacity_pct / 100.0,
+                max_candidates=max_cands,
+                quickpick_digits=qp_digits,
+                accept_enter=acc_enter,
+                stage_dark=is_dark_stage,
+            )
+
+            caption = (
+                "نمونهٔ پیشنهادها با تنظیمات ظاهری فعلی."
+                if rtl_ui
+                else "Sample suggestions for the current appearance settings."
+            )
+            cap_lbl.configure(
+                text=caption,
+                bg=win_pal.bg_surface,
+                fg=win_pal.subtext,
+                font=get_ui_font(size=8, rtl=rtl_ui),
+                anchor="e" if rtl_ui else "w",
+            )

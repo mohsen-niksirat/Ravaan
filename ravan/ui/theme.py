@@ -17,6 +17,8 @@ from ravan.ui.theme_dwm import (
     clamp_popup_position,
     create_managed_toplevel,
     destroy_managed_toplevel,
+    enable_clip_children,
+    freeze_window_redraw,
     rects_overlap,
     resolve_popup_position,
 )
@@ -230,7 +232,8 @@ __all__ = [
     "_set_dwm_attribute", "_set_window_composition_accent",
     "apply_popup_window_attributes", "apply_theme_to_ttk", "apply_window_decorations",
     "clamp_popup_position", "confidence_bar", "create_managed_toplevel",
-    "destroy_managed_toplevel", "get_active_palette", "get_classic_palette",
+    "destroy_managed_toplevel", "enable_clip_children", "freeze_window_redraw",
+    "get_active_palette", "get_classic_palette",
     "get_dpi_scale", "get_fluent_palette", "get_glass_palette", "get_ios_palette",
     "get_macos_palette", "get_material_palette", "get_minimal_palette",
     "get_modern_palette", "get_neon_palette", "get_prediction_style",

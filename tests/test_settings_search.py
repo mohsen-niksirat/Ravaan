@@ -86,7 +86,7 @@ def test_settings_save_and_cancel_callbacks():
 
 
 
-def test_embedded_settings_load_on_selection_and_finish_before_save():
+def test_embedded_settings_prebuilds_all_sections_statically_before_display():
     from unittest.mock import patch
 
     root = tk.Tk()
@@ -95,7 +95,9 @@ def test_embedded_settings_load_on_selection_and_finish_before_save():
     try:
         win.show()
         win.tick()
-        assert not hasattr(win, "_prediction_ui_style_var")
+        # All sections are statically built upfront while withdrawn (zero tab-switch flicker)
+        assert hasattr(win, "_prediction_ui_style_var")
+        assert win._prediction_ui_style_var.get() == win.cfg.prediction_ui_style
         win._nb.select(2)
         win.tick()
         assert win._prediction_ui_style_var.get() == win.cfg.prediction_ui_style

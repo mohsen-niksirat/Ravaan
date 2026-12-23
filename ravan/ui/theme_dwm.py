@@ -6,6 +6,7 @@ import ctypes
 import logging
 import sys
 import tkinter as tk
+from contextlib import contextmanager
 from typing import Any
 
 from ravan.ui.theme_palettes import Palette, get_active_palette
@@ -283,3 +284,51 @@ def destroy_managed_toplevel(toplevel: tk.Misc | None, owned_root: tk.Tk | None)
             win.destroy()
         except (tk.TclError, RuntimeError):
             pass
+
+
+def enable_clip_children(widget: tk.Misc | None) -> None:
+    """Enable Win32 WS_CLIPCHILDREN on `widget` so parent background erase never flashes over children."""
+    if sys.platform != "win32" or widget is None:
+        return
+    try:
+        if not widget.winfo_exists():
+            return
+        user32 = ctypes.windll.user32
+        hwnd = int(widget.winfo_id())
+        if hwnd:
+            style = int(user32.GetWindowLongW(ctypes.c_void_p(hwnd), -16))
+            if not (style & 0x02000000):
+                user32.SetWindowLongW(ctypes.c_void_p(hwnd), -16, style | 0x02000000)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+@contextmanager
+def freeze_window_redraw(widget: tk.Misc | None):
+    """Suppress intermediate Win32 repaints during multi-widget tab or preview updates."""
+    hwnd = 0
+    user32 = None
+    if (
+        sys.platform == "win32"
+        and widget is not None
+        and getattr(widget, "winfo_exists", lambda: False)()
+        and getattr(widget, "winfo_ismapped", lambda: False)()
+    ):
+        try:
+            user32 = ctypes.windll.user32
+            hwnd = int(widget.winfo_id())
+            if hwnd:
+                user32.SendMessageW(ctypes.c_void_p(hwnd), 0x000B, 0, 0)
+        except Exception:  # noqa: BLE001
+            hwnd = 0
+    try:
+        yield
+        if hwnd and widget is not None and widget.winfo_exists():
+            widget.update_idletasks()
+    finally:
+        if hwnd and user32 is not None:
+            try:
+                user32.SendMessageW(ctypes.c_void_p(hwnd), 0x000B, 1, 0)
+                user32.RedrawWindow(ctypes.c_void_p(hwnd), None, None, 0x0585)
+            except Exception:  # noqa: BLE001
+                pass

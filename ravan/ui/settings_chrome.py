@@ -81,8 +81,12 @@ class NavRowButton(tk.Frame):
         self._icon_name, self._icon_muted, self._icon_active = icon_name, icon_muted, icon_active
         self._dpi, self._rtl, self._command, self._master_root = dpi, rtl, command, master_root
         self._active = False
+        self._initialized = False
+        self._compact: bool | None = None
         self._state = "normal"
-        self._icon_photo: Any = None
+        self._icon_muted_photo = get_icon(self._icon_name, size=15, color=icon_muted, dpi=dpi, master=master_root)
+        self._icon_active_photo = get_icon(self._icon_name, size=15, color=icon_active, dpi=dpi, master=master_root)
+        self._icon_photo: Any = self._icon_muted_photo
 
         side = "right" if rtl else "left"
         self._bar = tk.Frame(self, width=3, bg=rail_bg, bd=0, highlightthickness=0)
@@ -131,30 +135,38 @@ class NavRowButton(tk.Frame):
             self._bar.configure(bg=bg_col)
 
     def set_active(self, active: bool) -> None:
+        if self._initialized and self._active == active and self._state != "disabled":
+            return
+        self._initialized = True
         self._active = active
         bg_col = self._active_bg if active else self._rail_bg
         fg_col = self._fg_active if active else self._fg_normal
-        ic_col = self._icon_active if active else self._icon_muted
-        self._icon_photo = get_icon(self._icon_name, size=15, color=ic_col, dpi=self._dpi, master=self._master_root)
+        self._icon_photo = self._icon_active_photo if active else self._icon_muted_photo
         super().configure(bg=bg_col)
         self._bar.configure(bg=self._active_bar if active else bg_col)
         self._ic_lbl.configure(bg=bg_col, image=self._icon_photo if self._icon_photo else "")
         self._txt_lbl.configure(bg=bg_col, fg=fg_col, font=get_ui_font(size=9, bold=active, rtl=self._rtl))
 
     def set_compact(self, compact: bool) -> None:
+        if self._compact is compact:
+            return
+        self._compact = compact
         pad_y = 3 if compact else 7
         self._ic_lbl.pack_configure(pady=pad_y)
         self._txt_lbl.pack_configure(pady=pad_y)
 
     def config(self, **kwargs: Any) -> None:  # type: ignore[override]
         if "state" in kwargs:
-            self._state = str(kwargs.pop("state"))
-            super().configure(cursor="arrow" if self._state == "disabled" else "hand2")
-            if self._state == "disabled":
-                self._apply_bg(self._rail_bg)
-                self._txt_lbl.configure(fg=self._icon_muted)
-            else:
-                self.set_active(self._active)
+            new_st = str(kwargs.pop("state"))
+            if new_st != self._state:
+                self._state = new_st
+                super().configure(cursor="arrow" if self._state == "disabled" else "hand2")
+                if self._state == "disabled":
+                    self._apply_bg(self._rail_bg)
+                    self._txt_lbl.configure(fg=self._icon_muted)
+                else:
+                    self._initialized = False
+                    self.set_active(self._active)
         for k in ("bg", "fg", "disabledforeground", "activebackground", "activeforeground", "font", "image"):
             kwargs.pop(k, None)
         if kwargs:
@@ -322,8 +334,13 @@ def build_sidebar_and_header(
         row_btn.pack(fill="x", pady=1)
         win._nav_buttons.append(row_btn)
 
+    fit_state: dict[str, bool | None] = {"compact": None}
+
     def _fit_sidebar(event: tk.Event) -> None:
         compact = event.height < 560 * dpi
+        if fit_state["compact"] is compact:
+            return
+        fit_state["compact"] = compact
         for btn in win._nav_buttons:
             btn.set_compact(compact)
         for idx_g, gl in enumerate(group_labels):
@@ -377,7 +394,12 @@ def build_sidebar_and_header(
     )
     win._root.bind("<Control-f>", lambda _: win._search_entry.entry.focus_set())
 
+    nav_state = {"active": -1}
+
     def _update_nav_highlight(active_idx: int) -> None:
+        if nav_state["active"] == active_idx:
+            return
+        nav_state["active"] = active_idx
         heading.configure(text=nav_items[active_idx][2])
         subs = SECTION_SUBTITLES_FA if rtl else SECTION_SUBTITLES_EN
         subheading.configure(text=subs.get(active_idx, ""))

@@ -270,3 +270,46 @@ def test_settings_window_does_not_lock_always_on_top() -> None:
     finally:
         win._close()
 
+
+def test_settings_static_tabs_and_in_place_preview_without_widget_destruction() -> None:
+    """Switching tabs or clicking style/preset buttons updates static widgets in-place (zero flicker)."""
+    set_locale("en")
+    parent = tk.Tk()
+    parent.withdraw()
+    win = SettingsWindow(Config(ui_language="en", theme_mode="dark"), parent=parent)
+    try:
+        win.show()
+        win.tick()
+        # Even when embedded under a parent Tk root, all 10 tabs are statically pre-built
+        assert hasattr(win, "_prediction_ui_style_var")
+        assert hasattr(win, "_ai_enabled_var")
+
+        win._nav_buttons[2].invoke()
+        win.tick()
+
+        stage_before = win._style_preview.winfo_children()[0]
+        rows_before = _find_descendants(win._style_preview, CandidateRow)
+        hint_before = _find_descendants(win._style_preview, HintBar)[0]
+        assert len(rows_before) == 5
+
+        # Switch across multiple styles, color presets, and font sizes
+        for style_key in ("neon", "minimal", "classic", "lagoon", "macos"):
+            win._prediction_ui_style_var.set(style_key)
+            win.on_prediction_style_changed()
+            win.tick()
+        win.apply_color_preset("#0D1B2A", "#E0E1DD", "#00A8E8", "#1B263B", "#00A8E8")
+        win._prediction_font_size_var.set(15)
+        win.tick()
+
+        stage_after = win._style_preview.winfo_children()[0]
+        rows_after = _find_descendants(win._style_preview, CandidateRow)
+        hint_after = _find_descendants(win._style_preview, HintBar)[0]
+
+        assert stage_after is stage_before
+        assert hint_after is hint_before
+        assert [id(r) for r in rows_after] == [id(r) for r in rows_before]
+    finally:
+        win._close()
+        parent.destroy()
+
+
