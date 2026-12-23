@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tkinter import filedialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
-from ravan.core.editor import edit_text
+from ravan.core.editor import can_chain_output, edit_text
 from ravan.core.i18n import is_rtl, t
 from ravan.ui.theme import get_ui_font
 
@@ -63,20 +63,45 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
     source = pane("متن اصلی" if rtl else "Original")
     result = pane("نتیجه" if rtl else "Result")
 
+    state = {"mode": None, "valid": False}
+
+    def invalidate(_event=None):
+        state["mode"] = None
+        state["valid"] = False
+        chain_btn.configure(state="disabled")
+
     def preview():
+        mode = tools[choice.get()]
         text = source.get("1.0", "end-1c")
-        output = edit_text(text, tools[choice.get()])
+        output = edit_text(text, mode)
         result.delete("1.0", "end")
         result.insert("1.0", output)
+        state["mode"] = mode
+        state["valid"] = bool(output)
+        if state["valid"] and can_chain_output(mode):
+            chain_btn.configure(state="normal")
+        else:
+            chain_btn.configure(state="disabled")
         status.set(f"{len(text.split())} words · {len(text)} characters" if output else
                    ("نتیجه‌ای پیدا نشد" if rtl else "No matches"))
 
     def copy():
         output = result.get("1.0", "end-1c")
-        if output:
+        if not output:
+            return
+        import sys
+
+        if sys.platform != "win32":
+            from ravan.platform.clipboard_posix import copy_clipboard_safe
+
+            res = copy_clipboard_safe(output)
+            if not res.ok:
+                status.set(res.error)
+                return
+        else:
             window.clipboard_clear()
             window.clipboard_append(output)
-            status.set("کپی شد" if rtl else "Copied")
+        status.set("کپی شد" if rtl else "Copied")
 
     ttk.Button(bar, text="پیش‌نمایش" if rtl else "Preview", command=preview).pack(side="left", padx=6)
     ttk.Button(bar, text="کپی نتیجه" if rtl else "Copy result", command=copy).pack(side="left")
@@ -84,11 +109,22 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
     inputs.pack(before=bar, fill="x", pady=(0, 8))
 
     def paste():
-        try:
-            content = window.clipboard_get()
-        except tk.TclError:
-            status.set("متنی در کلیپ‌بورد نیست" if rtl else "No clipboard text")
-            return
+        import sys
+
+        if sys.platform != "win32":
+            from ravan.platform.clipboard_posix import paste_clipboard_safe
+
+            res = paste_clipboard_safe()
+            if not res.ok:
+                status.set(res.error)
+                return
+            content = res.text
+        else:
+            try:
+                content = window.clipboard_get()
+            except tk.TclError:
+                status.set("متنی در کلیپ‌بورد نیست" if rtl else "No clipboard text")
+                return
         source.insert("insert", content)
 
     def read_file(audio=False):
@@ -146,17 +182,29 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
         return open_picker(window, list(tools), select, rtl)
 
     def chain():
+        if not state["valid"] or not state["mode"] or not can_chain_output(state["mode"]):
+            return
         output = result.get("1.0", "end-1c")
         if output:
             source.edit_separator()
             source.replace("1.0", "end-1c", output)
             source.edit_separator()
             result.delete("1.0", "end")
+            invalidate()
             status.set("انتخاب مرحلهٔ بعد" if rtl else "Choose the next command")
             commands()
 
     ttk.Button(inputs, text="فرمان‌ها  Ctrl+K" if rtl else "Commands  Ctrl+K", command=commands).pack(side="left")
-    ttk.Button(inputs, text="ادامه با نتیجه" if rtl else "Use result as input", command=chain).pack(side="left", padx=6)
+    chain_btn = ttk.Button(
+        inputs,
+        text="ادامه با نتیجه" if rtl else "Use result as input",
+        command=chain,
+        state="disabled",
+    )
+    chain_btn.pack(side="left", padx=6)
+    choice.bind("<<ComboboxSelected>>", invalidate)
+    source.bind("<KeyRelease>", invalidate)
+    source.bind("<<Paste>>", invalidate)
     window.bind("<Control-k>", lambda _: commands())
     window.bind("<Control-Return>", lambda _: preview())
     source.focus_set()

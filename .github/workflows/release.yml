@@ -159,18 +159,18 @@ jobs:
       - name: Run cross-platform parity tests
         run: python -m pytest -vv tests/test_platform_posix.py tests/test_v3_core_parity.py
 
-      - name: Build wheel & source distribution
+      - name: Build wheel & source distribution (CLI/dev package)
         run: |
           VER="${GITHUB_REF_NAME#v}"
           mkdir -p dist_posix dist_archive
           python -m build --outdir dist_posix
-          tar -czf "dist_archive/Ravaan-${{ matrix.os_label }}-${VER}.tar.gz" -C dist_posix .
+          tar -czf "dist_archive/Ravaan-CLI-Dev-${{ matrix.os_label }}-${VER}.tar.gz" -C dist_posix .
 
       - name: Upload POSIX build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: release-artifacts-${{ matrix.os_label }}
-          path: dist_archive/Ravaan-*.tar.gz
+          path: dist_archive/Ravaan-CLI-Dev-*.tar.gz
 
   publish:
     name: Publish Release
@@ -196,6 +196,14 @@ jobs:
         with:
           name: release-artifacts-macos
           path: dist
+
+      - name: Append POSIX checksums
+        shell: powershell
+        run: |
+          Get-ChildItem dist/Ravaan-CLI-Dev-*.tar.gz -ErrorAction SilentlyContinue | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
+            Add-Content -Path dist/SHA256SUMS.txt -Value "$hash  $($_.Name)" -Encoding UTF8
+          }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

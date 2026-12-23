@@ -43,3 +43,26 @@ def test_editor_integration():
     assert "زیرا" in review
     assert "می‌توانید" in review
     assert "بررسی" in review
+
+
+def test_exact_spans_multiple_occurrences_and_style_filter():
+    from ravan.core.grammar_fa import (
+        GrammarSuggestion,
+        apply_selected_suggestions,
+        resolve_overlaps,
+    )
+
+    text = "در رابطه با الف و در رابطه با ب"
+    hints = check_persian_grammar(text)
+    assert len(hints) == 2
+    assert text[hints[0].start : hints[0].end] == "در رابطه با"
+    assert text[hints[1].start : hints[1].end] == "در رابطه با"
+    # Apply only the second occurrence
+    only_second = apply_selected_suggestions(text, [hints[1]])
+    assert only_second == "در رابطه با الف و دربارهٔ ب"
+    # Filter out style/formal rules
+    assert check_persian_grammar(text, include_style=False) == []
+    # Overlap resolution keeps longest span starting first
+    a = GrammarSuggestion("در رابطه", "x", "", "", "style", 0, 8)
+    b = GrammarSuggestion("در رابطه با", "y", "", "", "style", 0, 11)
+    assert resolve_overlaps([a, b]) == [b]
