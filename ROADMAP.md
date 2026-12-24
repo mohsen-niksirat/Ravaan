@@ -1,7 +1,9 @@
 # Roadmap
 
-## Completed (v4.x Series — Current: v4.4.1)
+## Completed (v4.x Series — Current: v4.4.2)
 
+- **v4.4.2 — Clean Win32 Canvas Scrolling & Settings Scroll UX**
+  - Removed `WS_CLIPCHILDREN` scroll smearing, added global smart MouseWheel routing with precision trackpad support, auto-hiding scrollbars, clamped `scrollregion`, combobox/spinbox wheel safety, keyboard navigation (`PageUp`/`PageDown`/`Home`/`End`), and scroll-to-top on active nav click.
 - **v4.4.1 — Static Flicker-Free Settings & Windows-Focused Release CI**
   - Upfront static pre-building of all Settings tabs, persistent `PredictionSampleView` in-place updates, Win32 `WS_CLIPCHILDREN` + `WM_SETREDRAW` redraw batching, and streamlined Windows-only GitHub Release workflow.
 - **v4.4.0 — Emerald-Slate Fluent Studio UI Redesign, Live Preview & Z-Order Fix**

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $toolsDir   = "$(Split-Path -parent $MyInvocation.MyCommand.Definition)"
-$url64      = 'https://github.com/mohsen-niksirat/Ravaan/releases/download/v4.4.1/Ravaan-Setup-4.4.1.exe'
+$url64      = 'https://github.com/mohsen-niksirat/Ravaan/releases/download/v4.4.2/Ravaan-Setup-4.4.2.exe'
 $checksum64 = '0000000000000000000000000000000000000000000000000000000000000000'
 
 $packageArgs = @{

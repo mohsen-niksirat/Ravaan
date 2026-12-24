@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: MohsenNiksirat.Ravaan
+PackageVersion: 4.4.2
+PackageLocale: en-US
+Publisher: Mohsen Niksirat
+PublisherUrl: https://github.com/mohsen-niksirat
+PublisherSupportUrl: https://github.com/mohsen-niksirat/Ravaan/issues
+Author: Mohsen Niksirat
+PackageName: Ravaan
+PackageUrl: https://github.com/mohsen-niksirat/Ravaan
+License: MIT
+LicenseUrl: https://github.com/mohsen-niksirat/Ravaan/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Mohsen Niksirat
+CopyrightUrl: https://github.com/mohsen-niksirat/Ravaan/blob/main/LICENSE
+ShortDescription: Intelligent Persian and bilingual typing assistant for Windows with zero telemetry.
+Description: |-
+  Ravaan (روان) is an intelligent, privacy-first Persian/English typing assistant for Windows.
+  Version 4.4.2 eliminates Win32 scroll smearing in Settings and upgrades scrolling UX with
+  auto-hiding scrollbars, precision trackpad support, combobox wheel safety, keyboard navigation,
+  and scroll-to-top when re-clicking the active section.
+Moniker: ravaan
+Tags:
+  - persian
+  - farsi
+  - typing
+  - assistant
+  - autocomplete
+  - zwnj
+  - finglish
+  - privacy
+  - voice
+  - ai
+ReleaseNotesUrl: https://github.com/mohsen-niksirat/Ravaan/releases/tag/v4.4.2
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

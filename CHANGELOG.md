@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.2] - 2026-12-24
+
+### Fixed
+- **Clean Win32 Canvas Scrolling & Scroll UX Upgrade (`ravan/ui/theme_dwm.py`, `ravan/ui/settings_builder.py`, `ravan/ui/settings.py`)**:
+  - Removed `WS_CLIPCHILDREN` from Settings scroll containers to eliminate vertical Win32 `BitBlt` ghosting/smearing during scrolling.
+  - Fixed `_ScrollableTab` wheel handler scoping and upgraded scrolling with global smart MouseWheel routing, precision trackpad delta scaling (`yscrollincrement=18`), auto-hiding scrollbars, clamped `scrollregion` refresh, combobox/spinbox wheel hijack protection, `PageUp`/`PageDown`/`Home`/`End` keyboard navigation, and scroll-to-top on re-clicking the active sidebar section.
+
 ## [4.4.1] - 2026-12-24
 
 ### Fixed
