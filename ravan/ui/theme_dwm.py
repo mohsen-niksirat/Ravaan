@@ -287,20 +287,8 @@ def destroy_managed_toplevel(toplevel: tk.Misc | None, owned_root: tk.Tk | None)
 
 
 def enable_clip_children(widget: tk.Misc | None) -> None:
-    """Enable Win32 WS_CLIPCHILDREN on `widget` so parent background erase never flashes over children."""
-    if sys.platform != "win32" or widget is None:
-        return
-    try:
-        if not widget.winfo_exists():
-            return
-        user32 = ctypes.windll.user32
-        hwnd = int(widget.winfo_id())
-        if hwnd:
-            style = int(user32.GetWindowLongW(ctypes.c_void_p(hwnd), -16))
-            if not (style & 0x02000000):
-                user32.SetWindowLongW(ctypes.c_void_p(hwnd), -16, style | 0x02000000)
-    except Exception:  # noqa: BLE001
-        pass
+    """No-op kept for API compatibility; WS_CLIPCHILDREN smears Tk Canvas scrolling on Win32."""
+    del widget
 
 
 @contextmanager

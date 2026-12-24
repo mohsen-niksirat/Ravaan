@@ -18,7 +18,6 @@ from ravan.ui.theme import (
     apply_window_decorations,
     create_managed_toplevel,
     destroy_managed_toplevel,
-    enable_clip_children,
     freeze_window_redraw,
     get_dpi_scale,
     get_settings_palette,
@@ -106,7 +105,6 @@ class SettingsWindow(SettingsPreviewMixin):
         self._center()
         self._render_ui()
         self._root.update_idletasks()
-        enable_clip_children(self._root)
         self._root.deiconify()
         self._bring_to_front()
 
@@ -147,6 +145,7 @@ class SettingsWindow(SettingsPreviewMixin):
             try:
                 if nb.index("current") == idx:
                     _update_nav_highlight(idx)
+                    tabs_list[idx].scroll_to_top()
                     return
             except tk.TclError:
                 pass
@@ -156,6 +155,7 @@ class SettingsWindow(SettingsPreviewMixin):
                     nb.select(tabs[idx])
                 except tk.TclError:
                     pass
+                tabs_list[idx].refresh_scrollregion()
 
         content_host, _h, _sh, _update_nav_highlight = build_sidebar_and_header(
             self, frm, palette, dpi, rtl, dummy_nb_items, _select_nav
@@ -167,12 +167,10 @@ class SettingsWindow(SettingsPreviewMixin):
             nb = ttk.Notebook(content_host)
         nb.pack(fill="both", expand=True)
         self._nb = nb
-        enable_clip_children(frm)
-        enable_clip_children(content_host)
-        enable_clip_children(nb)
 
         est_tab_w = max(560, min(1100, int(self._root.winfo_screenwidth() * 0.85)) - 284)
         tabs_list = [_ScrollableTab(nb, palette, rtl=rtl, padding=4, initial_width=est_tab_w) for _ in range(10)]
+        self._tabs_list = tabs_list
         nb.bind("<Configure>", lambda e: [tb.set_width(max(200, e.width - 14)) for tb in tabs_list])
         nav_items = [
             (tabs_list[i].outer, icon_name, title, kws)
@@ -213,6 +211,37 @@ class SettingsWindow(SettingsPreviewMixin):
         self._root.bind("<Control-Shift-Tab>", lambda _e: (_select_nav((nb.index("current") - 1) % len(nb.tabs())) if nb.tabs() else None) or "break")
         self._root.bind("<Escape>", lambda _: self._close())
         self._root.bind("<Control-Return>", lambda _: self._save())
+
+        def _active_tab() -> _ScrollableTab | None:
+            try:
+                idx = nb.index("current")
+                return tabs_list[idx] if 0 <= idx < len(tabs_list) else None
+            except (tk.TclError, IndexError):
+                return None
+
+        def _on_global_wheel(e: tk.Event) -> str | None:
+            tb = _active_tab()
+            return tb.handle_mousewheel(e) if tb is not None else None
+
+        def _on_nav_key(action: str, e: tk.Event) -> str | None:
+            w = e.widget
+            if isinstance(w, (tk.Entry, tk.Text, ttk.Entry, ttk.Combobox, ttk.Spinbox, ttk.Treeview, tk.Listbox)):
+                return None
+            tb = _active_tab()
+            if tb is None:
+                return None
+            tb.handle_key_scroll(action)
+            return "break"
+
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self._root.bind(seq, _on_global_wheel)
+        for key_seq, act in (
+            ("<Prior>", "page_up"),
+            ("<Next>", "page_down"),
+            ("<Home>", "home"),
+            ("<End>", "end"),
+        ):
+            self._root.bind(key_seq, lambda e, a=act: _on_nav_key(a, e))
 
     def _on_language_changed(self, _event: object = None) -> None:
         if not hasattr(self, "_ui_language_var"):

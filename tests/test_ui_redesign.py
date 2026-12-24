@@ -313,3 +313,61 @@ def test_settings_static_tabs_and_in_place_preview_without_widget_destruction() 
         parent.destroy()
 
 
+def test_settings_scroll_ux_auto_hide_wheel_guard_and_keyboard_nav() -> None:
+    """Verify _ScrollableTab handles wheel scrolling, keyboard nav, auto-hide scrollbar, and top reset."""
+    from types import SimpleNamespace
+
+    set_locale("en")
+    win = SettingsWindow(Config(ui_language="en", theme_mode="dark"))
+    try:
+        win.show()
+        win.tick()
+        assert win._root is not None
+        win._root.geometry("960x540+60+60")
+        win._root.update_idletasks()
+        win._root.update()
+
+        gen_tab = win._tabs_list[0]
+        gen_tab.refresh_scrollregion()
+        win._root.update_idletasks()
+        win._root.update()
+
+        # General tab overflows at height=540 so scrollbar must be visible
+        assert gen_tab._can_scroll() is True
+        assert gen_tab._sb_visible is True
+
+        # Mousewheel scrolls down smoothly
+        ev_down = SimpleNamespace(widget=gen_tab.inner, delta=-120, num=0)
+        assert gen_tab.handle_mousewheel(ev_down) == "break"
+        pos_after_wheel = gen_tab.canvas.yview()[0]
+        assert pos_after_wheel > 0.0
+
+        # Keyboard End / Home / PageUp / PageDown navigate cleanly
+        gen_tab.handle_key_scroll("end")
+        pos_end = gen_tab.canvas.yview()[0]
+        assert pos_end >= pos_after_wheel
+        gen_tab.handle_key_scroll("home")
+        assert gen_tab.canvas.yview()[0] == pytest.approx(0.0, abs=0.001)
+
+        # Clicking the already active nav button scrolls back to top
+        gen_tab.handle_key_scroll("page_down")
+        assert gen_tab.canvas.yview()[0] > 0.0
+        win._nav_buttons[0].invoke()
+        win._root.update_idletasks()
+        assert gen_tab.canvas.yview()[0] == pytest.approx(0.0, abs=0.001)
+
+        # Short tab that fits vertically should auto-hide scrollbar when tall enough
+        about_tab = win._tabs_list[9]
+        win._nav_buttons[9].invoke()
+        win._root.geometry("1040x760+60+60")
+        win._root.update_idletasks()
+        win._root.update()
+        about_tab.refresh_scrollregion()
+        win._root.update_idletasks()
+        win._root.update()
+        assert about_tab._sb_visible is False
+    finally:
+        win._close()
+
+
+
