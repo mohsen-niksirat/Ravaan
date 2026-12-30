@@ -104,10 +104,26 @@ def build_voice_card(win: Any, frm: ttk.Frame, row: int, pad: dict[str, Any]) ->
 
     # Microphone Selector + Live Level Bar Test
     r = _build_mic_row(win, v_card, r, pad, pal, rtl, align)
-    # Offline Whisper Model Manager
+    # Offline TinyASR / Whisper Model Manager
     r = _build_model_manager_row(win, v_card, r, pad, pal, rtl, align)
-    hint = ("برای Whisper.cpp مسیر کامل whisper-cli.exe را در RAVAAN_WHISPER_CLI تنظیم و روان را دوباره اجرا کنید."
-            if rtl else "For Whisper.cpp, set RAVAAN_WHISPER_CLI to the full path of whisper-cli.exe and restart.")
+    win._voice_streaming_preview_var = tk.BooleanVar(value=bool(getattr(win.cfg, "voice_streaming_preview", True)))
+    FluentToggleSwitch(
+        v_card,
+        text=t("settings.voice_stream_preview", "پیش‌نمایش زندهٔ گفتار حین صحبت (TinyASR)" if rtl else "Live streaming speech preview (TinyASR)"),
+        variable=win._voice_streaming_preview_var, palette=pal, rtl=rtl,
+    ).grid(row=r, column=0, columnspan=3, sticky="ew", **pad)
+    r += 1
+    win._voice_auto_stop_eou_var = tk.BooleanVar(value=bool(getattr(win.cfg, "voice_auto_stop_eou", False)))
+    FluentToggleSwitch(
+        v_card,
+        text=t("settings.voice_auto_stop", "توقف خودکار در پایان جمله (VAD/EOU)" if rtl else "Auto-stop on end of sentence (VAD/EOU)"),
+        variable=win._voice_auto_stop_eou_var, palette=pal, rtl=rtl,
+    ).grid(row=r, column=0, columnspan=3, sticky="ew", **pad)
+    r += 1
+    hint = (
+        "TinyASR: فایل tinyasr.dll را با scripts/build_tinyasr_dll.ps1 بسازید (یا در RAVAAN_TINYASR_DLL بگذارید). برای Whisper.cpp مسیر whisper-cli.exe را در RAVAAN_WHISPER_CLI تنظیم کنید."
+        if rtl else "TinyASR: build tinyasr.dll via scripts/build_tinyasr_dll.ps1 (or RAVAAN_TINYASR_DLL). For Whisper.cpp, set RAVAAN_WHISPER_CLI."
+    )
     ttk.Label(v_card, text=hint, wraplength=480, style="CardSub.TLabel").grid(
         row=r, column=0, columnspan=3, sticky=align, **pad
     )
@@ -212,7 +228,7 @@ def _build_model_manager_row(win: Any, card: FluentCard, r: int, pad: dict[str, 
     win._voice_model_display_var = tk.StringVar(value=model_labels.get(cur_mid, model_labels["whisper-base"]))
     win._voice_model_status_var = tk.StringVar(value="")
 
-    ttk.Label(card, text=t("settings.voice_model_lbl", "مدل آفلاین Whisper:" if rtl else "Offline Whisper Model:"), style="Card.TLabel").grid(row=r, column=0, sticky=align, **pad)
+    ttk.Label(card, text=t("settings.voice_model_lbl", "مدل صوتی آفلاین:" if rtl else "Offline Voice Model:"), style="Card.TLabel").grid(row=r, column=0, sticky=align, **pad)
     cb_m = ttk.Combobox(card, textvariable=win._voice_model_display_var, values=list(model_labels.values()), state="readonly", width=32)
     cb_m.grid(row=r, column=1, sticky="ew", **pad)
 

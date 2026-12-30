@@ -33,7 +33,16 @@ class AppVoiceMixin:
             cloud_model=str(getattr(self.cfg, "voice_cloud_model", "whisper-1") or "whisper-1"),
             api_key_encrypted=str(getattr(self.cfg, "voice_api_key", "") or ""),
             digit_mode=str(getattr(self.cfg, "digit_mode", "keep") or "keep"),
+            auto_stop_on_eou=bool(getattr(self.cfg, "voice_auto_stop_eou", False)),
+            streaming_preview=bool(getattr(self.cfg, "voice_streaming_preview", True)),
+            on_eou_callback=self._on_voice_eou,
         )
+
+    def _on_voice_eou(self: Any) -> None:
+        if getattr(self, "_running", False) and hasattr(self, "_ui_queue"):
+            self._ui_queue.put(("voice_auto_stop", None))
+        else:
+            self._finish_voice_dictation()
 
     def _init_voice(self: Any) -> None:
         self._mic: MicrophoneCapture | None = None
@@ -73,6 +82,7 @@ class AppVoiceMixin:
                 language=str(arg or getattr(self.cfg, "voice_language", "fa")),
                 rms_provider=(lambda: float(voice.latest_rms)) if voice is not None else None,
                 elapsed_provider=(lambda: float(voice.elapsed_seconds)) if voice is not None else None,
+                preview_provider=(lambda: str(voice.partial_transcript)) if voice is not None else None,
             )
         elif action == "voice_pill_transcribing":
             pill.show_transcribing(language=str(arg or getattr(self.cfg, "voice_language", "fa")))
@@ -127,6 +137,9 @@ class AppVoiceMixin:
             self.voice.cloud_model = str(getattr(self.cfg, "voice_cloud_model", "whisper-1") or "whisper-1")
             self.voice.api_key_encrypted = str(getattr(self.cfg, "voice_api_key", "") or "")
             self.voice.digit_mode = str(getattr(self.cfg, "digit_mode", "keep") or "keep")
+            self.voice.auto_stop_on_eou = bool(getattr(self.cfg, "voice_auto_stop_eou", False))
+            self.voice.streaming_preview = bool(getattr(self.cfg, "voice_streaming_preview", True))
+            self.voice.on_eou_callback = self._on_voice_eou
 
             if self.voice.start_recording():
                 device_id = int(getattr(self.cfg, "voice_device_id", -1))
@@ -147,41 +160,43 @@ class AppVoiceMixin:
                     self._show_toast(t("voice.listening_short", "Listening for speech..."))
 
         elif self.voice.state == VoiceState.RECORDING:
-            mic = getattr(self, "_mic", None)
-            if mic is not None:
-                try:
-                    mic.stop()
-                except Exception:  # noqa: BLE001
-                    pass
+            self._finish_voice_dictation()
 
-            self._dispatch_voice_pill("voice_pill_transcribing", self.voice.language)
-            if hasattr(self, "_show_toast"):
-                self._show_toast(t("voice.transcribing", "Transcribing speech..."))
+    def _finish_voice_dictation(self: Any) -> None:
+        voice = getattr(self, "voice", None)
+        if voice is None or voice.state != VoiceState.RECORDING:
+            return
+        mic = getattr(self, "_mic", None)
+        if mic is not None:
+            try:
+                mic.stop()
+            except Exception:  # noqa: BLE001
+                pass
 
-            def _bg_transcribe() -> None:
-                assert self.voice is not None
-                try:
-                    text = self.voice.stop_recording_and_transcribe()
-                finally:
-                    self._dispatch_voice_pill("voice_pill_hide")
+        self._dispatch_voice_pill("voice_pill_transcribing", voice.language)
+        if hasattr(self, "_show_toast"):
+            self._show_toast(t("voice.transcribing", "Transcribing speech..."))
 
-                if text:
-                    self._suppress_until = time.monotonic() + 0.1
-                    set_clipboard_text(text)
-                    time.sleep(0.02)
-                    send_shortcut([w.VK_CONTROL], ord("V"))
-                    for ch in text:
-                        self.journal.push(ch)
-                    if hasattr(self, "_show_toast"):
-                        self._show_toast(
-                            t("voice.inserted", "Inserted: {preview}...", preview=text[:24])
-                        )
-                else:
-                    msg = (
-                        self.voice.last_error
-                        or t("voice.no_text", "No speech detected.")
+        def _bg_transcribe() -> None:
+            try:
+                text = voice.stop_recording_and_transcribe()
+            finally:
+                self._dispatch_voice_pill("voice_pill_hide")
+
+            if text:
+                self._suppress_until = time.monotonic() + 0.1
+                set_clipboard_text(text)
+                time.sleep(0.02)
+                send_shortcut([w.VK_CONTROL], ord("V"))
+                for ch in text:
+                    self.journal.push(ch)
+                if hasattr(self, "_show_toast"):
+                    self._show_toast(
+                        t("voice.inserted", "Inserted: {preview}...", preview=text[:24])
                     )
-                    if hasattr(self, "_show_toast"):
-                        self._show_toast(msg)
+            else:
+                msg = voice.last_error or t("voice.no_text", "No speech detected.")
+                if hasattr(self, "_show_toast"):
+                    self._show_toast(msg)
 
-            threading.Thread(target=_bg_transcribe, daemon=True).start()
+        threading.Thread(target=_bg_transcribe, daemon=True).start()

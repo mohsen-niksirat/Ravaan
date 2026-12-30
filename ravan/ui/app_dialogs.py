@@ -160,6 +160,9 @@ class AppDialogsMixin:
             elif action in ("voice_pill_recording", "voice_pill_transcribing", "voice_pill_hide"):
                 if hasattr(self, "_apply_voice_pill_action"):
                     self._apply_voice_pill_action(action, arg)
+            elif action == "voice_auto_stop":
+                if hasattr(self, "_finish_voice_dictation"):
+                    self._finish_voice_dictation()
             elif action == "apply_bg_sync":
                 from ravan.core.config import save_config
                 from ravan.core.snippet import SnippetEngine

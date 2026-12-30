@@ -127,7 +127,7 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
                 return
         source.insert("insert", content)
 
-    def read_file(audio=False):
+    def read_file(audio=False, export_srt=False):
         from ravan.platform.ocr import extract_text_from_image
 
         formats = [("WAV 16 kHz mono PCM", "*.wav")] if audio else [("Images", "*.png *.jpg *.jpeg *.bmp *.tif *.tiff")]
@@ -136,13 +136,18 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
             return
         ocr.configure(state="disabled")
         speech.configure(state="disabled")
+        srt_btn.configure(state="disabled")
         status.set("در حال پردازش…" if rtl else "Processing…")
         pool = ThreadPoolExecutor(max_workers=1)
         if audio:
-            from ravan.core.voice_file import transcribe_local_file
+            from ravan.core.voice_file import export_local_audio_srt, transcribe_local_file
 
-            task = pool.submit(transcribe_local_file, path, getattr(cfg, "voice_model_id", "whisper-base"),
-                               getattr(cfg, "voice_language", "fa"))
+            if export_srt:
+                task = pool.submit(export_local_audio_srt, path, getattr(cfg, "voice_model_id", "whisper-base"),
+                                   getattr(cfg, "voice_language", "fa"))
+            else:
+                task = pool.submit(transcribe_local_file, path, getattr(cfg, "voice_model_id", "whisper-base"),
+                                   getattr(cfg, "voice_language", "fa"))
         else:
             task = pool.submit(extract_text_from_image, path)
         pool.shutdown(wait=False)
@@ -153,7 +158,32 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
                 return
             ocr.configure(state="normal")
             speech.configure(state="normal")
-            content = task.result() if task.exception() is None else ""
+            srt_btn.configure(state="normal")
+            exc = task.exception()
+            if export_srt:
+                res = task.result() if exc is None else None
+                if res and res.ok and res.srt:
+                    result.delete("1.0", "end")
+                    result.insert("1.0", res.srt)
+                    invalidate()
+                    save_path = filedialog.asksaveasfilename(
+                        parent=window,
+                        defaultextension=".srt",
+                        filetypes=[("SubRip subtitles", "*.srt")],
+                        initialfile=path.rsplit(".", 1)[0] + ".srt",
+                    )
+                    if save_path:
+                        from pathlib import Path
+
+                        Path(save_path).write_text(res.srt, encoding="utf-8")
+                        status.set("زیرنویس SRT ذخیره شد" if rtl else "SRT subtitle saved")
+                    else:
+                        status.set("پیش‌نمایش SRT آماده است" if rtl else "SRT preview ready")
+                else:
+                    msg = res.error if res is not None else str(exc)
+                    status.set(msg or ("تولید SRT نیازمند TinyASR است." if rtl else "SRT export requires TinyASR."))
+                return
+            content = task.result() if exc is None else ""
             if content:
                 source.insert("insert", content)
                 status.set("")
@@ -172,6 +202,8 @@ def open_editor(parent: tk.Misc, cfg=None) -> tk.Toplevel:
     ocr.pack(side="left", padx=6)
     speech = ttk.Button(inputs, text="صوت WAV" if rtl else "WAV to text", command=lambda: read_file(True))
     speech.pack(side="left", padx=4)
+    srt_btn = ttk.Button(inputs, text="صوت به SRT" if rtl else "Audio to SRT", command=lambda: read_file(True, True))
+    srt_btn.pack(side="left", padx=4)
     def commands():
         from ravan.ui.command_picker import open_picker
 

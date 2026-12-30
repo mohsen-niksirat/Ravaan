@@ -155,6 +155,8 @@ class Config:
     voice_cloud_endpoint: str = "https://api.openai.com/v1"
     voice_cloud_model: str = "whisper-1"
     voice_api_key: str = ""
+    voice_streaming_preview: bool = True
+    voice_auto_stop_eou: bool = False
     pause_hotkey: HotkeySpec = field(default_factory=lambda: HotkeySpec("Pause", ["Ctrl", "Alt"]))
     enable_feature_hints: bool = True
     shown_hints: list[str] = field(default_factory=list)
@@ -593,6 +595,8 @@ def config_from_dict(raw_data: dict[str, Any]) -> Config:
         voice_cloud_endpoint=str(data.get("voice_cloud_endpoint", "https://api.openai.com/v1") or "https://api.openai.com/v1"),
         voice_cloud_model=str(data.get("voice_cloud_model", "whisper-1") or "whisper-1"),
         voice_api_key=voice_key,
+        voice_streaming_preview=bool(data.get("voice_streaming_preview", True)),
+        voice_auto_stop_eou=bool(data.get("voice_auto_stop_eou", False)),
         pause_hotkey=_hotkey_from_dict(data.get("pause_hotkey"), HotkeySpec("Pause", ["Ctrl", "Alt"])),
         enable_feature_hints=bool(data.get("enable_feature_hints", True)),
         shown_hints=[str(h) for h in data.get("shown_hints", []) if str(h).strip()],

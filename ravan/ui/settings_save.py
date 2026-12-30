@@ -165,6 +165,10 @@ def save_settings_window(win: Any) -> None:
         cfg.voice_cloud_model = str(win._voice_cloud_model_var.get()).strip() or "whisper-1"
     if hasattr(win, "_voice_api_key_var"):
         cfg.voice_api_key = str(win._voice_api_key_var.get()).strip()
+    if hasattr(win, "_voice_streaming_preview_var"):
+        cfg.voice_streaming_preview = bool(win._voice_streaming_preview_var.get())
+    if hasattr(win, "_voice_auto_stop_eou_var"):
+        cfg.voice_auto_stop_eou = bool(win._voice_auto_stop_eou_var.get())
 
     if hasattr(win, "_autofix_master_var") and not win._autofix_master_var.get():
         cfg.autofix_mode = "off"

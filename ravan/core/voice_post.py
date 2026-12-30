@@ -23,3 +23,10 @@ def recommend_whisper_model(ram_gb: float) -> str:
     if ram_gb < 8.0:
         return "base"
     return "small"
+
+
+def recommend_voice_model(ram_gb: float, *, tinyasr_available: bool = False) -> str:
+    """Recommend the best offline voice model, preferring TinyASR EN/FA when available."""
+    if tinyasr_available:
+        return "tinyasr-en-fa"
+    return f"whisper-{recommend_whisper_model(ram_gb)}"

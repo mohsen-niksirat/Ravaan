@@ -65,6 +65,8 @@ class WaveformPillWindow:
         self._bars: deque[float] = deque([0.12] * BAR_COUNT, maxlen=BAR_COUNT)
         self._rms_provider: Callable[[], float] | None = None
         self._elapsed_provider: Callable[[], float] | None = None
+        self._preview_provider: Callable[[], str] | None = None
+        self._preview_text = ""
         self._anim_after: str | None = None
         self._bg_photo: ImageTk.PhotoImage | None = None
         self._mic_photo: ImageTk.PhotoImage | None = None
@@ -210,14 +212,15 @@ class WaveformPillWindow:
         language: str = "fa",
         rms_provider: Callable[[], float] | None = None,
         elapsed_provider: Callable[[], float] | None = None,
+        preview_provider: Callable[[], str] | None = None,
     ) -> None:
-        """Display the capsule in live waveform recording mode."""
+        """Display the capsule in live waveform recording mode with optional streaming preview."""
         self._ensure_window()
         if self._top is None:
             return
         self._state, self._language = "recording", (language or "fa").upper()
-        self._start_ts, self._phase = time.monotonic(), 0.0
-        self._rms_provider, self._elapsed_provider = rms_provider, elapsed_provider
+        self._start_ts, self._phase, self._preview_text = time.monotonic(), 0.0, ""
+        self._rms_provider, self._elapsed_provider, self._preview_provider = rms_provider, elapsed_provider, preview_provider
         self._bars = deque([0.12] * BAR_COUNT, maxlen=BAR_COUNT)
         self._present()
 
@@ -229,7 +232,7 @@ class WaveformPillWindow:
         self._state = "transcribing"
         if language:
             self._language = language.upper()
-        self._rms_provider = None
+        self._rms_provider = self._preview_provider = None
         self._present()
 
     def _schedule_tick(self) -> None:
@@ -255,6 +258,11 @@ class WaveformPillWindow:
             if self._rms_provider is not None:
                 try:
                     rms = max(0.04, min(1.0, float(self._rms_provider())))
+                except Exception:
+                    pass
+            if self._preview_provider is not None:
+                try:
+                    self._preview_text = str(self._preview_provider() or "").strip()
                 except Exception:
                     pass
             ripple = 0.04 * (0.5 + 0.5 * math.sin(self._phase * 1.4))
@@ -315,11 +323,17 @@ class WaveformPillWindow:
 
         elapsed = self._elapsed_provider() if self._elapsed_provider else (time.monotonic() - self._start_ts)
         secs = max(0, int(elapsed))
-        status_txt = (
-            t("voice.transcribing_short", "در حال تبدیل..." if rtl else "Transcribing...")
-            if self._state == "transcribing"
-            else f"{secs // 60:02d}:{secs % 60:02d}"
-        )
+        if self._state == "recording" and self._preview_text:
+            snippet = self._preview_text[-30:]
+            if len(self._preview_text) > 30:
+                snippet = "…" + snippet
+            status_txt = snippet
+        else:
+            status_txt = (
+                t("voice.transcribing_short", "در حال تبدیل..." if rtl else "Transcribing...")
+                if self._state == "transcribing"
+                else f"{secs // 60:02d}:{secs % 60:02d}"
+            )
         cx_1, cy_1, cx_2, cy_2 = self._close_zone()
         btn_bg = pal.button_hover if self._close_hover else pal.bg_interactive
         btn_id = _draw_rounded_rect(canvas, cx_1, cy_1, cx_2, cy_2, 8 * s, fill=btn_bg, outline=pal.border_subtle)
@@ -340,11 +354,11 @@ class WaveformPillWindow:
         )
         canvas.create_text(
             timer_x, cy, text=status_txt, anchor=timer_anchor, fill=pal.fg,
-            font=self._font_trans if self._state == "transcribing" else self._font_timer, tags="dyn",
+            font=self._font_trans if (self._state == "transcribing" or self._preview_text) else self._font_timer, tags="dyn",
         )
 
     def hide(self) -> None:
-        self._visible, self._state, self._rms_provider = False, "hidden", None
+        self._visible, self._state, self._rms_provider, self._preview_provider, self._preview_text = False, "hidden", None, None, ""
         if self._anim_after is not None and self._top is not None:
             try:
                 self._top.after_cancel(self._anim_after)

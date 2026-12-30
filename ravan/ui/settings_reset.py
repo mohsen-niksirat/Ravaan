@@ -250,3 +250,7 @@ def reset_tab_defaults(win: Any, tab_name: str) -> None:
             win._voice_cloud_model_var.set(d.voice_cloud_model)
         if hasattr(win, "_voice_api_key_var"):
             win._voice_api_key_var.set(d.voice_api_key)
+        if hasattr(win, "_voice_streaming_preview_var"):
+            win._voice_streaming_preview_var.set(d.voice_streaming_preview)
+        if hasattr(win, "_voice_auto_stop_eou_var"):
+            win._voice_auto_stop_eou_var.set(d.voice_auto_stop_eou)
