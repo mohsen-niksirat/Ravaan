@@ -1,0 +1,68 @@
+name: Build TinyASR DLL (Optional Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tinyasr_ref:
+        description: "Git ref or commit of dkaraush/tinyasr to build"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-tinyasr-windows:
+    name: Build & Verify tinyasr.dll (windows-latest)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Ravaan
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Rust toolchain (edition 2024)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Clone & patch TinyASR for cdylib
+        shell: powershell
+        run: |
+          $ref = "${{ inputs.tinyasr_ref }}"
+          if (-not $ref) { $ref = "main" }
+          $src = "$env:RUNNER_TEMP\tinyasr-src"
+          git init "$src"
+          git -C "$src" remote add origin https://github.com/dkaraush/tinyasr.git
+          git -C "$src" fetch --depth 1 origin "$ref"
+          git -C "$src" checkout FETCH_HEAD
+          ./scripts/build_tinyasr_dll.ps1 -WorkDir "$src" -DestDir "$PWD\dist_tinyasr"
+
+      - name: Verify C-API exports & API version 10
+        shell: powershell
+        run: |
+          python -c "
+          import ctypes, hashlib
+          from pathlib import Path
+          from ravan.core.tinyasr import _bind_c_api, TINYASR_API_VERSION
+          dll = Path('dist_tinyasr/tinyasr.dll')
+          lib = ctypes.CDLL(str(dll.resolve()))
+          _bind_c_api(lib)
+          ver = int(lib.tinyasr_version())
+          assert ver == TINYASR_API_VERSION, f'Unexpected API version {ver}'
+          sha = hashlib.sha256(dll.read_bytes()).hexdigest()
+          Path('dist_tinyasr/tinyasr.dll.sha256').write_text(f'{sha}  tinyasr.dll\n', encoding='utf-8')
+          print(f'VERIFIED tinyasr.dll API v{ver} sha256={sha} size={dll.stat().st_size}')
+          "
+
+      - name: Upload tinyasr.dll artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinyasr-windows-x64
+          path: |
+            dist_tinyasr/tinyasr.dll
+            dist_tinyasr/tinyasr.dll.sha256
+          retention-days: 90
